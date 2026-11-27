@@ -1397,8 +1397,16 @@ $('noteForm').addEventListener('submit', async e => {
 
 refresh();
 loadDriver(); heartbeat();
-setInterval(() => { if (!document.hidden) heartbeat(); }, 15000);
-setInterval(() => { if (!document.hidden) refresh(); }, 4000);
+// Keep server calls low: check every 6s while someone is using the page, every 30s once idle for 3 minutes,
+// and not at all while the tab is hidden.
+let lastInput = Date.now(), lastPoll = 0, lastBeat = 0;
+['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(ev => addEventListener(ev, () => { const idle = Date.now() - lastInput > 180000; lastInput = Date.now(); if (idle) { refresh(); heartbeat(); } }, { passive: true }));
+setInterval(() => {
+  if (document.hidden) return;
+  const now = Date.now(), idle = now - lastInput > 180000;
+  if (now - lastPoll >= (idle ? 30000 : 6000)) { lastPoll = now; refresh(); }
+  if (now - lastBeat >= (idle ? 60000 : 30000)) { lastBeat = now; heartbeat(); }
+}, 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 })();
 </script>

@@ -4,7 +4,7 @@ import { promisify } from "node:util";
 import { BAYS, json, clean, hasInvite, needInvite, checkInviteCode, inviteCookie, inviteRequired, driverKey, driverId } from "../../lib/garage.mjs";
 
 const scrypt = promisify(scryptCb);
-const FAIL_LIMIT = 5, LOCK_MS = 15 * 60 * 1000, ACTIVE_MS = 45 * 1000;
+const FAIL_LIMIT = 5, LOCK_MS = 15 * 60 * 1000, ACTIVE_MS = 70 * 1000;
 const nameId = (n) => clean(n, 20).toLowerCase().replace(/\s+/g, " ");
 const validName = (n) => /^[a-z0-9][a-z0-9 _.-]{1,19}$/.test(nameId(n));
 const hashPin = async (pin, salt) => (await scrypt(pin, salt, 32)).toString("hex");

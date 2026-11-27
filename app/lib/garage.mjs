@@ -54,4 +54,4 @@ export const driverId = (key) => sha("driver:" + key).slice(0, 24); // public-sa
 const photoSecret = () => env("ADMIN_KEY") + "|" + env("INVITE_CODE") + "|garage-photo-v1";
 export const photoToken = (bytes) => createHmac("sha256", photoSecret()).update(bytes).digest("hex").slice(0, 40);
 export const photoCheckOn = () => !!env("ANTHROPIC_API_KEY");
-export const dailyPhotoLimit = () => parseInt(env("DAILY_PHOTO_LIMIT") || "150", 10) || 150;
+export const dailyPhotoLimit = () => parseInt(env("DAILY_PHOTO_LIMIT") || "20", 10) || 20;
