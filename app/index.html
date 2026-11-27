@@ -180,6 +180,39 @@ button,input,select{font:inherit;color:inherit}
 .photoview{position:absolute;inset:0;z-index:45;background:rgba(3,4,6,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;box-sizing:border-box}
 .photoview img{max-width:100%;max-height:calc(100% - 80px);object-fit:contain}
 .photoview .cap{font-size:14px;color:var(--ink-dim);letter-spacing:.06em}
+.mini-av{width:22px;height:22px;flex:none;display:inline-flex;align-items:center;justify-content:center;background:var(--hazard);color:var(--hazard-ink);font-family:var(--f-display);font-size:16px;line-height:1;padding-top:2px;box-sizing:border-box}
+.chipbtn svg{flex:none}
+.mcard.wide{width:min(560px,100%);max-height:calc(100% - 32px);overflow-y:auto}
+.mcard hr{border:0;border-top:1px solid var(--line);margin:4px 0;width:100%}
+.mcard .field{color:var(--ink-dim)}
+.mapgrid{display:flex;flex-direction:column;gap:10px}
+.maprow{display:grid;grid-template-columns:40px repeat(6,minmax(0,1fr));gap:6px;align-items:stretch}
+.maprow .lv{font-family:var(--f-display);font-size:24px;align-self:center}
+.mtile{position:relative;min-height:58px;padding:6px 7px;border:0;background:rgba(236,238,240,.06);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.mtile:hover{background:rgba(236,238,240,.12)}
+.mtile b{font-family:var(--f-display);font-size:20px;line-height:.9}
+.mtile span{font-size:11px;font-weight:600;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-dim)}
+.mtile.full{box-shadow:inset 3px 0 0 var(--paint,#fff),inset 0 0 0 1px var(--line)}
+.mtile.full span{color:var(--ink)}
+.mtile.cur{background:var(--hazard);color:var(--hazard-ink)}
+.mtile.cur span{color:var(--hazard-ink)}
+.mtile .eye,.bay .eye{position:absolute;right:6px;bottom:6px;display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;color:var(--ok)}
+.bay .eye{right:12px;bottom:auto;top:30px}
+.peeps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.peeps li button{width:100%;min-height:48px;display:flex;align-items:center;gap:12px;padding:6px 10px;border:0;background:rgba(236,238,240,.06);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);cursor:pointer;text-align:left}
+.peeps li button:hover{background:rgba(236,238,240,.12)}
+.peeps small{color:var(--ink-dim);font-size:13px;margin-left:auto}
+.notelist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.notelist li{position:relative;padding:12px 44px 12px 14px;background:#F3EEDC;color:#1B1B18;box-shadow:0 2px 0 rgba(0,0,0,.25);transform:rotate(var(--tilt,0deg))}
+.notelist li p{margin:0;color:#1B1B18;font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+.notelist li small{display:block;margin-top:6px;font-size:12px;color:#5A574C;letter-spacing:.04em}
+.notelist li button{position:absolute;right:4px;top:4px;width:36px;height:36px;border:0;background:none;color:#5A574C;cursor:pointer}
+.notelist .empty-n{background:none;box-shadow:none;color:var(--ink-dim);padding:4px 0;transform:none}
+.noteform{display:flex;gap:8px}
+.noteform .in{flex:1}
+.watch{display:inline-block;margin-top:10px;padding:4px 8px;background:rgba(6,8,10,.72);font-family:var(--f-ui);font-size:13px;font-weight:600;letter-spacing:.08em;color:var(--ok);text-shadow:0 1px 8px #000}
+.gate{position:absolute;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(3,4,6,.7);backdrop-filter:blur(10px)}
+.spec .notesbtn{justify-content:space-between}
 .drawer footer{padding:16px max(20px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 16px) 24px;border-top:1px solid var(--line);display:flex;gap:10px}
 .drawer footer .btn{flex:1}
 
@@ -201,6 +234,12 @@ button,input,select{font:inherit;color:inherit}
   .bays{grid-template-columns:repeat(6,96px)}
   .brand .name{font-size:28px}
   .chip.hide-sm,.hide-sm{display:none}
+  .brand>div:last-child{display:none}
+  .chips{gap:6px}
+  .chip{padding:0 9px}
+  .maprow{grid-template-columns:30px repeat(6,minmax(0,1fr));gap:4px}
+  .mtile{min-height:50px;padding:5px}
+  .mtile b{font-size:17px}
   .lvl{flex:1 1 0;min-width:0;padding:0 6px;gap:5px;justify-content:center}
   .lvl b{font-size:22px}
   .lvl span{font-size:11px;letter-spacing:.02em}
@@ -261,14 +300,15 @@ button,input,select{font:inherit;color:inherit}
       <div><div class="name">GARAGE</div><div class="sub" id="levelSub">Level B1 · 12 bays</div></div>
     </div>
     <div class="chips">
-      <span class="chip"><span class="dot" id="liveDot"></span><span id="liveTxt">Connecting</span></span>
-      <span class="chip cap"><span id="countTxt">0 / 12</span><span class="hide-sm">&nbsp;parked</span></span>
-      <span class="chip hide-sm" id="meChip" hidden></span>
-      <button class="chip chipbtn" id="adminBtn" type="button" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><rect x="5" y="11" width="14" height="10"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span id="adminTxt">Admin</span></button>
+      <button class="chip chipbtn" id="hereBtn" type="button" aria-haspopup="dialog"><span class="dot" id="liveDot"></span><span id="liveTxt">Connecting</span></button>
+      <span class="chip cap hide-sm"><span id="countTxt">0 / 30</span>&nbsp;parked</span>
+      <button class="chip chipbtn" id="mapBtn" type="button" aria-label="Garage map"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="4" width="18" height="16"/><path d="M3 10h18M9 4v16M15 4v16"/></svg><span class="hide-sm">Map</span></button>
+      <button class="chip chipbtn" id="myCarBtn" type="button" aria-label="Go to my car"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 16h18M5 16l2-6h10l2 6M8 10l1.5-4h5L16 10"/><circle cx="7.5" cy="17" r="1.6"/><circle cx="16.5" cy="17" r="1.6"/></svg><span class="hide-sm">My car</span></button>
+      <button class="chip chipbtn" id="driverBtn" type="button" aria-haspopup="dialog" aria-label="Driver"><span class="mini-av" id="driverAv">?</span><span class="hide-sm" id="driverTxt">Driver</span></button>
     </div>
   </div>
 
-  <div class="bayno" aria-hidden="true"><span class="lbl" id="bayState">Empty bay</span><span class="n" id="bayNum">01</span></div>
+  <div class="bayno"><span class="lbl" id="bayState" aria-hidden="true">Empty bay</span><span class="n" id="bayNum" aria-hidden="true">01</span><span class="watch" id="watchTxt" role="status" hidden></span></div>
 
   <section class="spec" id="spec" hidden aria-live="polite"></section>
 
@@ -352,6 +392,61 @@ button,input,select{font:inherit;color:inherit}
       <div class="acts"><button class="btn ghost" type="button" id="adminCancel">Cancel</button><button class="btn" type="submit" id="adminGo">Unlock</button></div>
     </form>
   </div>
+  <div class="modal" id="driverModal" hidden role="dialog" aria-modal="true" aria-labelledby="driverTitle">
+    <div class="mcard">
+      <h2 id="driverTitle">DRIVER</h2>
+      <div id="drvSigned" hidden style="display:flex;flex-direction:column;gap:12px">
+        <p>Signed in as <b id="drvName" style="color:var(--ink)"></b> on this device. Sign in with the same name and PIN on another phone or laptop and your cars come with you.</p>
+        <div class="acts"><button class="btn ghost" type="button" id="drvOut">Sign out here</button></div>
+      </div>
+      <form id="drvForm" novalidate style="display:flex;flex-direction:column;gap:12px">
+        <div class="seg" role="group" aria-label="Choose"><button type="button" data-tab="save" aria-pressed="true">Save my driver</button><button type="button" data-tab="login" aria-pressed="false">Sign in</button></div>
+        <p id="drvHelp">Pick a name and PIN so your car isn't tied to this browser. Use them to sign in on any device.</p>
+        <label class="field" for="drv-name">Name<input class="in" id="drv-name" maxlength="20" autocomplete="username" placeholder="e.g. Shawon"></label>
+        <label class="field" for="drv-pin">PIN (4–8 digits)<input class="in" id="drv-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="current-password"></label>
+        <label class="field" for="drv-pin2" id="drvPin2Wrap">Type the PIN again<input class="in" id="drv-pin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="new-password"></label>
+        <span class="err" id="e-drv" hidden></span>
+        <button class="btn" type="submit" id="drvGo">Save my driver</button>
+      </form>
+      <hr>
+      <div class="acts"><button class="btn ghost" type="button" id="adminBtn" aria-pressed="false"><span id="adminTxt">Admin</span></button><button class="btn ghost" type="button" id="drvClose">Done</button></div>
+    </div>
+  </div>
+  <div class="modal" id="mapModal" hidden role="dialog" aria-modal="true" aria-labelledby="mapTitle">
+    <div class="mcard wide">
+      <h2 id="mapTitle">GARAGE MAP</h2>
+      <p id="mapSub">Tap a bay to go there.</p>
+      <div class="mapgrid" id="mapGrid"></div>
+      <div class="acts"><button class="btn ghost" type="button" id="mapClose">Close</button></div>
+    </div>
+  </div>
+  <div class="modal" id="hereModal" hidden role="dialog" aria-modal="true" aria-labelledby="hereTitle">
+    <div class="mcard">
+      <h2 id="hereTitle">WHO'S HERE</h2>
+      <p id="hereSub"></p>
+      <ul class="peeps" id="hereList"></ul>
+      <div class="acts"><button class="btn ghost" type="button" id="hereClose">Close</button></div>
+    </div>
+  </div>
+  <div class="modal" id="notesModal" hidden role="dialog" aria-modal="true" aria-labelledby="notesTitle">
+    <div class="mcard">
+      <h2 id="notesTitle">WIPER NOTES</h2>
+      <p id="notesFor"></p>
+      <ul class="notelist" id="noteList"></ul>
+      <form class="noteform" id="noteForm" novalidate><label class="sr" for="note-text">Your note</label><input class="in" id="note-text" maxlength="140" placeholder="Leave a note on the windshield"><button class="btn" type="submit" id="noteGo">Stick it</button></form>
+      <span class="err" id="e-note" hidden></span>
+      <div class="acts"><button class="btn ghost" type="button" id="notesClose">Close</button></div>
+    </div>
+  </div>
+  <div class="gate" id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+    <form class="mcard" id="gateForm" novalidate>
+      <h2 id="gateTitle">INVITE ONLY</h2>
+      <p>This garage is for a crew of friends. Enter the invite code someone gave you.</p>
+      <label class="field" for="gate-code">Invite code<input class="in" id="gate-code" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <span class="err" id="e-gate" hidden></span>
+      <button class="btn" type="submit" id="gateGo">Enter the garage</button>
+    </form>
+  </div>
   <div class="photoview" id="photoView" hidden role="dialog" aria-modal="true" aria-label="Car photo">
     <img id="photoBig" alt="">
     <span class="cap" id="photoCap"></span>
@@ -379,7 +474,7 @@ const GLOWS = [['none','Off','transparent'],['cyan','Cyan','#22D3EE'],['magenta'
 
 const $ = (id) => document.getElementById(id);
 const state = { cur: 0, cars: {}, draft: null, editing: false, confirmLeave: false, lastDrawn: null, live: false, busy: false };
-const driverKey = (() => {
+let driverKey = (() => {
   const make = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
   try { let k = localStorage.getItem('garage.key'); if (!k) { k = make(); localStorage.setItem('garage.key', k); } return k; } catch (e) { return make(); }
 })();
@@ -389,7 +484,15 @@ async function api(method, path, body) {
   if (adminKey) headers['x-admin-key'] = adminKey;
   const res = await fetch('/api/bays' + (path || ''), { method, headers, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' });
   let data = {}; try { data = await res.json(); } catch (e) {}
-  if (!res.ok) { const err = new Error(data.error || 'Something went wrong. Try again.'); err.status = res.status; throw err; }
+  if (!res.ok) { if (res.status === 401 && data.needInvite) showGate(); const err = new Error(data.error || 'Something went wrong. Try again.'); err.status = res.status; throw err; }
+  return data;
+}
+async function post(url, body, method) {
+  const headers = { 'content-type': 'application/json', 'x-driver-key': driverKey };
+  if (adminKey) headers['x-admin-key'] = adminKey;
+  const res = await fetch(url, { method: method || 'POST', headers, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' });
+  let data = {}; try { data = await res.json(); } catch (e) {}
+  if (!res.ok) { if (res.status === 401 && data.needInvite) showGate(); const err = new Error(data.error || 'Something went wrong. Try again.'); err.status = res.status; throw err; }
   return data;
 }
 
@@ -574,7 +677,7 @@ const Car3D = (() => {
   };
 
   const root = new T.Group(); scene.add(root);
-  let car = null, carData = null, glowLight = null, wheels = [];
+  let car = null, carData = null, glowLight = null, wheels = [], headMat = null, watched = false;
   const disposeGroup = (g) => g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (m.map) m.map.dispose(); m.dispose(); }); } });
 
   function build(d) {
@@ -591,6 +694,7 @@ const Car3D = (() => {
     const tire = new T.MeshStandardMaterial({ color: 0x121314, roughness: 0.92 });
     const rim = new T.MeshStandardMaterial({ color: 0xb4bac0, metalness: 1, roughness: 0.22, envMapIntensity: 1.4 });
     const head = new T.MeshStandardMaterial({ color: 0xffffff, emissive: 0xeaf4ff, emissiveIntensity: 2.6 });
+    headMat = head;
     const tail = new T.MeshStandardMaterial({ color: 0x400000, emissive: 0xff1a12, emissiveIntensity: 2.8 });
 
     const body = new T.Mesh(extrude(bodyShape(p), p.W, 0.13), paint); body.castShadow = true; g.add(body);
@@ -645,6 +749,20 @@ const Car3D = (() => {
       gl.rotation.x = -Math.PI / 2; gl.position.y = 0.01; g.add(gl);
       const pl = new T.PointLight(glowC, 2.2, 3.2); pl.position.set(0, 0.15, 0); g.add(pl);
     }
+    if ((d.notes || []).length > 0) {
+      // a paper slip lying on the windshield, on the driver's side
+      const [, , c2, c3] = p.cab;
+      const u = new T.Vector3(c2 - c3, p.roof - p.belt, 0).normalize();          // up the glass
+      const n = new T.Vector3(u.y, -u.x, 0);                                      // out of the glass
+      if (n.x < 0) n.multiplyScalar(-1);
+      const v = new T.Vector3(0, 0, 1);
+      const slip = new T.Mesh(new T.PlaneGeometry(0.36, 0.22), new T.MeshStandardMaterial({ color: 0xf6f1df, roughness: 0.85, side: T.DoubleSide, emissive: 0x302c20, emissiveIntensity: 0.4 }));
+      slip.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(v, u, n));
+      const t = 0.22, base = new T.Vector3(c3 + (c2 - c3) * t, p.belt + (p.roof - p.belt) * t, 0);
+      slip.position.copy(base).add(n.clone().multiplyScalar(0.085)).add(new T.Vector3(0, 0, -0.3));
+      slip.rotateZ(0.12);
+      g.add(slip);
+    }
     return g;
   }
 
@@ -652,7 +770,7 @@ const Car3D = (() => {
   const FACE = -Math.PI / 2;
   let spin = FACE + 0.75, drive = null, userHold = 0, last = performance.now(), running = true, visible = true;
   function show(d, mode) {
-    const sig = d ? JSON.stringify([d.body, d.paint, d.finish, d.glow, (d.plate || '').toUpperCase()]) : null;
+    const sig = d ? JSON.stringify([d.body, d.paint, d.finish, d.glow, (d.plate || '').toUpperCase(), (d.notes || []).length > 0]) : null;
     if (mode !== 'out' && sig === carData && car) return;
     if (car) { root.remove(car); disposeGroup(car); car = null; }
     carData = sig;
@@ -697,6 +815,7 @@ const Car3D = (() => {
       if (userHold > 0) userHold -= dt; else spin += dt * 0.22;
     }
     root.rotation.y = spin;
+    if (headMat) headMat.emissiveIntensity = watched && !reduce ? 2.6 + 3.4 * Math.max(0, Math.sin(now / 160)) * (Math.sin(now / 900) > 0 ? 1 : 0) : 2.6;
     if (visible) renderer.render(scene, camera);
     requestAnimationFrame(frame);
   }
@@ -712,7 +831,8 @@ const Car3D = (() => {
   return {
     canvas, show, leave, resize,
     start() { resize(); requestAnimationFrame(frame); },
-    hasCar: () => !!car, dragging: () => dragX !== null
+    hasCar: () => !!car, dragging: () => dragX !== null,
+    setWatched(v) { watched = !!v; }
   };
 })();
 
@@ -744,7 +864,8 @@ function renderBays(){
     b.setAttribute('aria-current', i===state.cur ? 'true' : 'false');
     b.setAttribute('aria-label', 'Bay ' + no + (c ? ', ' + c.make + ' ' + c.model + ' of ' + nameOf(c) : ', empty'));
     if (c) b.style.setProperty('--paint', okColor(c.paint));
-    b.innerHTML = `<span class="no">${no}</span><span class="st">${c ? esc(nameOf(c)) : 'Empty'}</span><span class="pip" aria-hidden="true"></span>`;
+    const eyes = watchersOf(no).length;
+    b.innerHTML = `<span class="no">${no}</span><span class="st">${c ? esc(nameOf(c)) : 'Empty'}</span><span class="pip" aria-hidden="true"></span>${eyes ? `<span class="eye" title="${eyes} looking">${EYE}${eyes}</span>` : ''}`;
     b.addEventListener('click', () => select(i));
     host.appendChild(b);
   });
@@ -764,7 +885,7 @@ function renderStage(anim){
   $('bayNum').textContent = no;
   const car = shownCar();
   const wrap = $('carwrap');
-  const key = car ? JSON.stringify([car.body,car.paint,car.finish,car.glow,car.plate]) + no : 'none' + no;
+  const key = car ? JSON.stringify([car.body,car.paint,car.finish,car.glow,car.plate,(car.notes || []).length > 0]) + no : 'none' + no;
   if (Car3D) {
     if (key !== state.lastDrawn) { state.lastDrawn = key; Car3D.show(car, anim ? 'in' : null); }
     wrap.setAttribute('aria-label', car ? (car.make||'Car') + ' ' + (car.model||'') + ' in bay ' + no : '');
@@ -811,6 +932,7 @@ function renderSpec(){
       <dt>Plate</dt><dd>${c.plate ? esc(String(c.plate).toUpperCase()) : '—'}</dd>
     </dl>
     <div class="driver"><div class="avatar" aria-hidden="true">${esc(nameOf(c).slice(0,1).toUpperCase())}</div><div class="who"><b>${esc(nameOf(c))}</b><span>Parked ${ago(c.parkedAt)}</span></div></div>
+    <div class="acts"><button class="btn ghost notesbtn" type="button" data-act="notes"><span>Wiper notes</span><span>${(c.notes || []).length}</span></button></div>
     ${canManage ? (state.confirmLeave
       ? `<div class="confirm"><span>Pull ${esc(c.model)} out of bay ${no}? The bay will be free for anyone.</span><div class="acts"><button class="btn ghost" type="button" data-act="keep">Keep it</button><button class="btn danger" type="button" data-act="leave-yes">Pull out</button></div></div>`
       : `<div class="acts"><button class="btn ghost" type="button" data-act="edit">Tune</button><button class="btn danger" type="button" data-act="leave">Pull out</button></div>`)
@@ -822,6 +944,7 @@ function renderSpec(){
   spec.querySelectorAll('[data-act]').forEach(btn => btn.addEventListener('click', () => {
     const a = btn.dataset.act;
     if (a === 'edit') openDrawer(true);
+    if (a === 'notes') openNotes();
     if (a === 'photo') openPhoto(photoSrc, (c.make + ' ' + c.model + ' · ' + nameOf(c)).trim());
     if (a === 'leave') { state.confirmLeave = true; renderSpec(); }
     if (a === 'keep') { state.confirmLeave = false; renderSpec(); }
@@ -833,9 +956,11 @@ function render(anim){ renderBays(); renderStage(anim); }
 
 function select(i){
   if (state.draft) closeDrawer();
+  heartbeatSoon();
   state.cur = (i + BAYS.length) % BAYS.length;
   state.confirmLeave = false;
   render(false);
+  updateHere();
   const el = $('bays').children[state.cur % PER_LEVEL];
   const host = $('bays');
   if (el && host.scrollWidth > host.clientWidth) host.scrollTo({ left: el.offsetLeft - (host.clientWidth - el.clientWidth) / 2, behavior: 'smooth' });
@@ -871,13 +996,13 @@ function syncDrawer(){
 function openDrawer(editing){
   const no = BAYS[state.cur];
   const base = editing ? state.cars[no] : null;
-  let lastTag = ''; try { lastTag = localStorage.getItem('garage.tag') || ''; } catch (e) {}
+  let lastTag = state.driverName || ''; try { lastTag = lastTag || localStorage.getItem('garage.tag') || ''; } catch (e) {}
   state.editing = !!editing;
   state.confirmLeave = false;
   state.draft = Object.assign({ bay: no, tag: lastTag, make: '', model: '', year: '', plate: '', body: 'coupe', paint: PAINTS[Math.floor(Math.random()*PAINTS.length)][1], finish: 'gloss', glow: 'none' }, base || {}, { bay: no });
   ['tag','make','model','year','plate'].forEach(k => { $('f-' + k).value = state.draft[k] || ''; $('f-' + k).classList.remove('bad'); });
   $('e-tag').hidden = true; $('e-car').hidden = true;
-  state.draft.photoData = null; state.draft.removePhoto = false; state.photoToken = (state.photoToken || 0) + 1;
+  state.draft.photoData = null; state.draft.photoToken = null; state.draft.removePhoto = false; state.photoToken = (state.photoToken || 0) + 1;
   $('f-photo').value = '';
   setPhotoUI(base && base.photo ? '/api/photos/' + no + '?v=' + base.photo : (base && base.photoLocal) || '', null);
   $('drawerTitle').textContent = (editing ? 'TUNE · BAY ' : 'PARK IN BAY ') + no;
@@ -923,7 +1048,7 @@ async function save(){
   toast(wasEditing ? 'Saved' : 'Parked in bay ' + no);
   state.busy = true;
   const payload = Object.assign({}, doc);
-  if (d.photoData) { payload.photo = d.photoData; doc.photoLocal = 'data:image/jpeg;base64,' + d.photoData; }
+  if (d.photoData) { payload.photo = d.photoData; payload.photoToken = d.photoToken; doc.photoLocal = 'data:image/jpeg;base64,' + d.photoData; }
   else if (d.removePhoto) { payload.removePhoto = true; doc.photo = 0; }
   else if (prev && state.editing) { doc.photo = prev.photo; doc.photoLocal = prev.photoLocal; }
   try { const r = await api('PUT', '/' + no, payload); state.cars[no] = r.car; }
@@ -996,7 +1121,13 @@ $('f-photo').addEventListener('change', async e => {
     const res = await fetch('/api/identify', { method: 'POST', headers: { 'content-type': 'application/json', 'x-driver-key': driverKey }, body: JSON.stringify({ image: b64 }) });
     let r = {}; try { r = await res.json(); } catch (er) {}
     if (token !== state.photoToken || !state.draft) return;
-    if (!res.ok) { setPhotoUI('data:image/jpeg;base64,' + b64, r.error || "Couldn't read that photo. Fill your car in below.", true); return; }
+    if (!res.ok) {
+      if (res.status === 401 && r.needInvite) showGate();
+      if (res.status === 503) { setPhotoUI('data:image/jpeg;base64,' + b64, r.error || "Couldn't read that photo. Fill your car in below.", true); return; }
+      state.draft.photoData = null; $('f-photo').value = '';
+      setPhotoUI('', (r.error || "Couldn't read that photo.") + " It won't be attached.", true); return;
+    }
+    state.draft.photoToken = r.photoToken || null;
     fillFromReading(r);
     setPhotoUI('data:image/jpeg;base64,' + b64, r.confidence === 'low' ? 'Best guess from your photo. Check the details below.' : 'Filled in from your photo. Check it looks right.');
   } catch (er) {
@@ -1024,7 +1155,7 @@ $('cancelBtn').addEventListener('click', closeDrawer);
 $('saveBtn').addEventListener('click', save);
 $('form').addEventListener('submit', e => { e.preventDefault(); save(); });
 document.addEventListener('keydown', e => {
-  if (!$('adminModal').hidden) return;
+  if (anyDialog()) return;
   if (!$('photoView').hidden) return;
   const typing = /INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '');
   if (e.key === 'Escape' && state.draft) { closeDrawer(); return; }
@@ -1046,7 +1177,7 @@ render(false);
 
 let fails = 0;
 async function refresh() {
-  if (state.busy) return;
+  if (state.busy || state.gated) return;
   try {
     const r = await api('GET');
     if (adminKey && !r.admin) { adminKey = ''; try { localStorage.removeItem('garage.admin'); } catch (e) {} }
@@ -1057,7 +1188,9 @@ async function refresh() {
     const arrived = !state.cars[curNo] && next[curNo];
     const before = JSON.stringify(state.cars), after = JSON.stringify(next);
     state.cars = next; fails = 0;
-    $('liveDot').classList.remove('off'); $('liveTxt').textContent = 'Live';
+    $('liveDot').classList.remove('off'); state.live = true; updateHere();
+    if (!$('notesModal').hidden) renderNotes();
+    if (!$('mapModal').hidden) renderMap();
     if (state.draft && !state.editing && next[state.draft.bay]) { toast('Someone just took bay ' + state.draft.bay); closeDrawer(); return; }
     if (before !== after) { if (!state.draft) state.lastDrawn = null; if (!state.leaving) render(!!arrived && !state.draft); }
   } catch (e) {
@@ -1072,6 +1205,7 @@ function syncAdmin(){
 }
 function closeAdmin(){ $('adminModal').hidden = true; $('admin-pass').value = ''; $('e-admin').hidden = true; $('admin-pass').classList.remove('bad'); $('adminBtn').focus(); }
 $('adminBtn').addEventListener('click', () => {
+  $('driverModal').hidden = true;
   if (state.admin) { adminKey = ''; try { localStorage.removeItem('garage.admin'); } catch (e) {} state.admin = false; state.confirmLeave = false; syncAdmin(); renderSpec(); toast('Admin mode off'); return; }
   $('adminModal').hidden = false; setTimeout(() => $('admin-pass').focus(), 50);
 });
@@ -1091,7 +1225,179 @@ $('adminForm').addEventListener('submit', async e => {
   } catch (er) { adminKey = prevKey; toast(er.message); }
   finally { $('adminGo').disabled = false; }
 });
+/* ---------- invite gate ---------- */
+function showGate(){ if (!state.gated) { state.gated = true; $('gate').hidden = false; setTimeout(() => $('gate-code').focus(), 50); } }
+$('gateForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const code = $('gate-code').value.trim();
+  if (!code) { $('e-gate').textContent = 'Enter the code first.'; $('e-gate').hidden = false; return; }
+  $('gateGo').disabled = true;
+  try {
+    const res = await fetch('/api/invite', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code }), credentials: 'same-origin' });
+    let r = {}; try { r = await res.json(); } catch (er) {}
+    if (!res.ok) { $('e-gate').textContent = r.error || "That code isn't right."; $('e-gate').hidden = false; $('gate-code').select(); return; }
+    state.gated = false; $('gate').hidden = true; $('e-gate').hidden = true;
+    toast('Welcome to the garage');
+    refresh(); loadDriver(); heartbeat();
+  } catch (er) { $('e-gate').textContent = "Couldn't reach the garage. Try again."; $('e-gate').hidden = false; }
+  finally { $('gateGo').disabled = false; }
+});
+
+/* ---------- dialogs ---------- */
+const DIALOGS = ['gate', 'adminModal', 'driverModal', 'mapModal', 'hereModal', 'notesModal', 'photoView'];
+function anyDialog(){ return DIALOGS.some(id => !$(id).hidden); }
+function openDialog(id, focusId){ $(id).hidden = false; setTimeout(() => { const f = focusId ? $(focusId) : $(id).querySelector('button, input'); if (f) f.focus(); }, 30); }
+function closeDialog(id, back){ $(id).hidden = true; if (back) $(back).focus(); }
+[['driverModal','drvClose','driverBtn'],['mapModal','mapClose','mapBtn'],['hereModal','hereClose','hereBtn'],['notesModal','notesClose',null]].forEach(([id, btn, back]) => {
+  $(btn).addEventListener('click', () => closeDialog(id, back));
+  $(id).addEventListener('click', e => { if (e.target === $(id)) closeDialog(id, back); });
+  $(id).addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); closeDialog(id, back); } });
+});
+
+/* ---------- driver account ---------- */
+const randomKey = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+function setKey(k){ driverKey = k; try { localStorage.setItem('garage.key', k); } catch (e) {} }
+function presenceName(){ let t = ''; try { t = localStorage.getItem('garage.tag') || ''; } catch (e) {} return state.driverName || t || 'Guest'; }
+function updateDriverChip(){
+  const n = state.driverName;
+  $('driverAv').textContent = (n || '?').slice(0, 1).toUpperCase();
+  $('driverTxt').textContent = n || 'Driver';
+  $('driverBtn').setAttribute('aria-label', n ? 'Driver: ' + n : 'Save your driver');
+}
+async function loadDriver(){ try { const r = await post('/api/driver', null, 'GET'); state.driverName = r.name || null; updateDriverChip(); } catch (e) {} }
+let drvTab = 'save';
+function syncDriverModal(){
+  const signed = !!state.driverName;
+  $('drvSigned').hidden = !signed; $('drvForm').hidden = signed;
+  if (signed) $('drvName').textContent = state.driverName;
+  $('drvForm').querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === drvTab ? 'true' : 'false'));
+  $('drvPin2Wrap').hidden = drvTab !== 'save';
+  $('drv-pin').setAttribute('autocomplete', drvTab === 'save' ? 'new-password' : 'current-password');
+  const unsaved = BAYS.some(no => state.cars[no] && state.cars[no].mine);
+  $('drvHelp').textContent = drvTab === 'save'
+    ? "Pick a name and PIN so your car isn't tied to this browser. Use them to sign in on any device."
+    : 'Sign in with the name and PIN you saved before.' + (unsaved ? ' Your car parked from this browser will belong to that driver only if it was saved to it.' : '');
+  $('drvGo').textContent = drvTab === 'save' ? 'Save my driver' : 'Sign in';
+  $('e-drv').hidden = true;
+}
+$('driverBtn').addEventListener('click', () => { syncDriverModal(); openDialog('driverModal', state.driverName ? 'drvOut' : 'drv-name'); });
+$('drvForm').querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => { drvTab = b.dataset.tab; syncDriverModal(); $('drv-name').focus(); }));
+$('drvForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = $('drv-name').value.trim(), pin = $('drv-pin').value.trim(), pin2 = $('drv-pin2').value.trim();
+  const fail = (m) => { $('e-drv').textContent = m; $('e-drv').hidden = false; };
+  if (name.length < 2) return fail('Add a name of at least 2 characters.');
+  if (!/^\d{4,8}$/.test(pin)) return fail('Your PIN is 4 to 8 digits.');
+  if (drvTab === 'save' && pin !== pin2) return fail("The two PINs don't match.");
+  $('drvGo').disabled = true;
+  try {
+    const r = await post('/api/driver', { action: drvTab === 'save' ? 'register' : 'login', name, pin });
+    if (r.key) setKey(r.key);
+    state.driverName = r.name; try { localStorage.setItem('garage.tag', r.name); } catch (er) {}
+    updateDriverChip(); closeDialog('driverModal', 'driverBtn');
+    $('drv-pin').value = ''; $('drv-pin2').value = '';
+    toast(drvTab === 'save' ? 'Driver saved' : 'Signed in as ' + r.name);
+    state.lastDrawn = null; refresh(); heartbeat();
+  } catch (er) { fail(er.message); }
+  finally { $('drvGo').disabled = false; }
+});
+$('drvOut').addEventListener('click', () => {
+  const was = state.driverName;
+  setKey(randomKey()); state.driverName = null; updateDriverChip(); closeDialog('driverModal', 'driverBtn');
+  toast('Signed out. Your cars stay saved to ' + was);
+  state.lastDrawn = null; refresh(); heartbeat();
+});
+
+/* ---------- who's here ---------- */
+const EYE = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+state.here = [];
+function watchersOf(no){ return (state.here || []).filter(h => !h.me && h.bay === no); }
+const levelName = (no) => 'B' + (levelOf(BAYS.indexOf(no)) + 1);
+function updateHere(){
+  if (!state.live) return;
+  const n = state.here.length;
+  $('liveTxt').textContent = n > 1 ? n + ' here' : 'Live';
+  $('hereBtn').setAttribute('aria-label', n > 1 ? n + ' people in the garage. See who' : 'Live. Only you in the garage');
+  const w = watchersOf(BAYS[state.cur]);
+  const names = w.map(h => h.name);
+  const txt = names.length ? (names.length === 1 ? names[0] + ' is looking at this bay' : names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] + ' are looking at this bay') : '';
+  $('watchTxt').hidden = !txt; $('watchTxt').textContent = txt;
+  if (Car3D) Car3D.setWatched(w.length > 0);
+  renderBays();
+  if (!$('hereModal').hidden) renderHere();
+}
+let hbTimer = null;
+async function heartbeat(){
+  if (state.gated) return;
+  try { const r = await post('/api/presence', { name: presenceName(), bay: BAYS[state.cur] }); state.here = r.here || []; updateHere(); } catch (e) {}
+}
+function heartbeatSoon(){ clearTimeout(hbTimer); hbTimer = setTimeout(heartbeat, 700); }
+function renderHere(){
+  const list = [...state.here].sort((a, b) => (a.me - b.me) || a.name.localeCompare(b.name));
+  $('hereSub').textContent = list.length > 1 ? list.length + ' people in the garage right now. Tap someone to go to the bay they\'re looking at.' : "Just you right now. Friends show up here when they open the garage.";
+  $('hereList').innerHTML = list.map((h, i) => `<li><button type="button" data-i="${i}"><span class="mini-av">${esc(h.name.slice(0, 1).toUpperCase())}</span><span>${esc(h.name)}${h.me ? ' (you)' : ''}</span><small>${h.bay ? 'Bay ' + h.bay + ' · ' + levelName(h.bay) : 'Looking around'}</small></button></li>`).join('');
+  $('hereList').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { const h = list[+b.dataset.i]; closeDialog('hereModal'); if (h.bay) select(BAYS.indexOf(h.bay)); }));
+}
+$('hereBtn').addEventListener('click', () => { renderHere(); openDialog('hereModal', 'hereClose'); });
+
+/* ---------- map ---------- */
+function renderMap(){
+  const levels = Math.ceil(BAYS.length / PER_LEVEL);
+  const parked = BAYS.filter(no => state.cars[no]).length;
+  $('mapSub').textContent = parked + ' of ' + BAYS.length + ' bays taken. Tap a bay to go there.';
+  let html = '';
+  for (let k = 0; k < levels; k++) {
+    html += `<div class="maprow"><span class="lv">B${k + 1}</span>`;
+    BAYS.forEach((no, i) => {
+      if (levelOf(i) !== k) return;
+      const c = state.cars[no], eyes = watchersOf(no).length;
+      html += `<button type="button" class="mtile${c ? ' full' : ''}${i === state.cur ? ' cur' : ''}" data-i="${i}" style="${c ? '--paint:' + okColor(c.paint) : ''}" aria-label="Bay ${no}${c ? ', ' + esc(c.make + ' ' + c.model) + ' of ' + esc(nameOf(c)) : ', empty'}"><b>${no}</b><span>${c ? esc(nameOf(c)) : 'Empty'}</span>${eyes ? `<span class="eye">${EYE}${eyes}</span>` : ''}</button>`;
+    });
+    html += '</div>';
+  }
+  $('mapGrid').innerHTML = html;
+  $('mapGrid').querySelectorAll('.mtile').forEach(b => b.addEventListener('click', () => { closeDialog('mapModal'); select(+b.dataset.i); }));
+}
+$('mapBtn').addEventListener('click', () => { renderMap(); openDialog('mapModal', 'mapClose'); });
+
+/* ---------- my car ---------- */
+$('myCarBtn').addEventListener('click', () => {
+  const mine = BAYS.map((no, i) => i).filter(i => state.cars[BAYS[i]] && state.cars[BAYS[i]].mine);
+  if (!mine.length) { toast(state.driverName ? "You haven't parked yet" : "No car here yet. Signed in elsewhere? Use Driver to sign in"); return; }
+  const next = mine.find(i => i > state.cur);
+  select(next !== undefined ? next : mine[0]);
+});
+
+/* ---------- wiper notes ---------- */
+function renderNotes(){
+  const no = BAYS[state.cur], c = state.cars[no];
+  if (!c) { closeDialog('notesModal'); return; }
+  const notes = [...(c.notes || [])].reverse();
+  $('notesFor').textContent = 'On ' + nameOf(c) + "'s " + c.make + ' ' + c.model + ' in bay ' + no + '.';
+  $('noteList').innerHTML = notes.length ? notes.map((n, i) => `<li style="--tilt:${(i % 3 - 1) * 0.6}deg"><p>${esc(n.text)}</p><small>${esc(n.from)} · ${ago(n.at)}</small>${(n.mine || c.mine || state.admin) ? `<button type="button" data-id="${esc(n.id)}" aria-label="Remove note from ${esc(n.from)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>` : ''}</li>`).join('')
+    : '<li class="empty-n">No notes yet. Leave the first one.</li>';
+  $('noteList').querySelectorAll('button[data-id]').forEach(b => b.addEventListener('click', async () => {
+    try { const r = await post('/api/bays/' + no + '/notes/' + encodeURIComponent(b.dataset.id), null, 'DELETE'); state.cars[no] = r.car; renderNotes(); renderSpec(); state.lastDrawn = null; renderStage(false); }
+    catch (er) { toast(er.message); }
+  }));
+}
+function openNotes(){ $('e-note').hidden = true; renderNotes(); openDialog('notesModal', 'note-text'); }
+$('noteForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const no = BAYS[state.cur], text = $('note-text').value.trim();
+  if (!text) { $('e-note').textContent = 'Write something first.'; $('e-note').hidden = false; return; }
+  $('noteGo').disabled = true;
+  try {
+    const r = await post('/api/bays/' + no + '/notes', { from: presenceName(), text });
+    state.cars[no] = r.car; $('note-text').value = ''; $('e-note').hidden = true;
+    renderNotes(); renderSpec(); state.lastDrawn = null; renderStage(false); toast('Note stuck on the windshield');
+  } catch (er) { $('e-note').textContent = er.message; $('e-note').hidden = false; }
+  finally { $('noteGo').disabled = false; }
+});
+
 refresh();
+loadDriver(); heartbeat();
+setInterval(() => { if (!document.hidden) heartbeat(); }, 15000);
 setInterval(() => { if (!document.hidden) refresh(); }, 4000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 })();
