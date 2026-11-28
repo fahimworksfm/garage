@@ -7,6 +7,7 @@
   "d1_databases": [
     { "binding": "DB", "database_name": "garage-b1", "database_id": "d11718bb-6bad-4515-a6bd-7dffbd387714", "migrations_dir": "migrations" }
   ],
+  "keep_vars": true,
   "vars": { "DAILY_PHOTO_LIMIT": "20" },
   "observability": { "enabled": true }
 }

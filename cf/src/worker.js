@@ -226,7 +226,7 @@ async function presence(req, env, key) {
 
 // ---------- photo reading via Groq (OpenAI-compatible API) ----------
 const GROQ = "https://api.groq.com/openai/v1";
-const PREFERRED = ["meta-llama/llama-4-maverick-17b-128e-instruct", "meta-llama/llama-4-scout-17b-16e-instruct"];
+const PREFERRED = ["meta-llama/llama-4-maverick-17b-128e-instruct", "meta-llama/llama-4-scout-17b-16e-instruct", "qwen/qwen3.8-27b"];
 let modelCache = { id: null, at: 0 };
 async function pickModel(env) {
   if (env.GROQ_MODEL) return env.GROQ_MODEL;
@@ -234,7 +234,7 @@ async function pickModel(env) {
   try {
     const r = await fetch(GROQ + "/models", { headers: { authorization: "Bearer " + env.GROQ_API_KEY } });
     const ids = ((await r.json()).data || []).map((m) => m.id);
-    const id = PREFERRED.find((p) => ids.includes(p)) || ids.find((m) => /llama-4|vision|[-_]vl|scout|maverick/i.test(m)) || PREFERRED[0];
+    const id = PREFERRED.find((p) => ids.includes(p)) || ids.find((m) => /llama-4|vision|[-_]vl|scout|maverick|qwen3\.[5-9]/i.test(m)) || PREFERRED[0];
     modelCache = { id, at: Date.now() };
     return id;
   } catch { return PREFERRED[0]; }
@@ -283,7 +283,11 @@ async function identify(req, env, key) {
   if (res.status === 400) res = await ask(false); // some models reject JSON mode with images
   if (res.status === 401 || res.status === 403) return json({ error: "Photo reading isn't switched on for this garage yet. Fill your car in below." }, 503);
   if (res.status === 429) return json({ error: "Photo reading is busy. Try again in a minute." }, 429);
-  if (!res.ok) { console.error("groq", res.status, (await res.text()).slice(0, 300)); return json({ error: "Couldn't read that photo. Try a different one." }, 422); }
+  if (!res.ok) {
+    const detail = (await res.text()).slice(0, 300);
+    console.error("groq", model, res.status, detail);
+    return json({ error: "Couldn't read that photo. Try a different one.", ...((await isAdmin(req, env)) ? { detail: { model, status: res.status, body: detail } } : {}) }, 422);
+  }
   let r;
   try {
     const text = (await res.json()).choices?.[0]?.message?.content || "";
@@ -336,6 +340,12 @@ export default {
       if (seg[1] === "driver") return await driver(req, env, key);
       if (seg[1] === "presence") return await presence(req, env, key);
       if (seg[1] === "identify") return await identify(req, env, key);
+      if (seg[1] === "models" && (await isAdmin(req, env))) { // admin-only: which Groq models this key can use
+        if (!env.GROQ_API_KEY) return json({ error: "No Groq key set." }, 503);
+        const r = await fetch(GROQ + "/models", { headers: { authorization: "Bearer " + env.GROQ_API_KEY } });
+        const d = await r.json().catch(() => ({}));
+        return json({ status: r.status, picked: await pickModel(env), models: (d.data || []).map((m) => m.id).sort() });
+      }
       return json({ error: "Not found." }, 404);
     } catch (e) {
       console.error(e && e.stack || e);
