@@ -4,6 +4,7 @@ const BAYS = Array.from({ length: 30 }, (_, i) => String(i + 1).padStart(2, "0")
 const BODIES = ["coupe", "sedan", "hatch", "suv", "truck"];
 const FINISHES = ["gloss", "matte", "metal"];
 const GLOWS = ["none", "cyan", "magenta", "lime", "amber"];
+const MAX_SCAN = 25 * 1024 * 1024, SCAN_CHUNK = 1800 * 1024;
 const MAX_NOTES = 12, FAIL_LIMIT = 5, LOCK_MS = 15 * 60 * 1000, ACTIVE_MS = 70 * 1000;
 const enc = new TextEncoder();
 
@@ -81,6 +82,20 @@ async function bays(req, env, seg) {
     if (!r) return json({ error: "No photo." }, 404);
     return new Response(new Uint8Array(r.img), { headers: { "content-type": "image/jpeg", "cache-control": "private, max-age=31536000, immutable" } });
   }
+  if (seg[1] === "scans") {
+    if (req.method !== "GET" || !BAYS.includes(seg[2])) return json({ error: "Not found." }, 404);
+    const size = await env.DB.prepare("SELECT COUNT(*) AS n, SUM(LENGTH(data)) AS bytes FROM scan_chunks WHERE no = ?").bind(seg[2]).first();
+    if (!size || !size.n) return json({ error: "No scan." }, 404);
+    const bay = seg[2];
+    let i = 0;
+    const stream = new ReadableStream({
+      async pull(ctrl) {
+        const r = await env.DB.prepare("SELECT data FROM scan_chunks WHERE no = ? AND idx = ?").bind(bay, i++).first();
+        if (r) ctrl.enqueue(new Uint8Array(r.data)); else ctrl.close();
+      },
+    });
+    return new Response(stream, { headers: { "content-type": "model/gltf-binary", "content-length": String(size.bytes), "cache-control": "private, max-age=31536000, immutable" } });
+  }
   const no = seg[2];
   if (req.method === "GET" && !no) {
     const { results } = await env.DB.prepare("SELECT no, data, owner FROM bays").all();
@@ -91,6 +106,7 @@ async function bays(req, env, seg) {
   if (!BAYS.includes(no)) return json({ error: "That bay does not exist." }, 404);
   if (key.length < 16 && !admin) return json({ error: "Missing driver key." }, 400);
 
+  if (seg[3] === "scan") return scan(req, env, no, key, admin);
   if (seg[3] === "notes") {
     const me = await driverId(key);
     if (req.method === "POST" && !seg[4]) {
@@ -129,18 +145,19 @@ async function bays(req, env, seg) {
     if (existing) {
       if (existing.owner !== key) return json({ error: "Someone else is parked in this bay." }, 409);
       const prev = JSON.parse(existing.data);
-      const next = { ...car, photo: photo ? now : body.removePhoto ? 0 : prev.photo || 0, notes: prev.notes || [], parkedAt: prev.parkedAt || now };
+      const next = { ...car, photo: photo ? now : body.removePhoto ? 0 : prev.photo || 0, scan: prev.scan || 0, scanSize: prev.scanSize || 0, notes: prev.notes || [], parkedAt: prev.parkedAt || now };
       const r = await env.DB.prepare("UPDATE bays SET data = ?, version = version + 1 WHERE no = ? AND version = ?").bind(JSON.stringify(next), no, existing.version).run();
       if (!r.meta.changes) return json({ error: "The bay changed. Try again." }, 409);
       if (photo) await env.DB.prepare("INSERT OR REPLACE INTO photos (no, img) VALUES (?, ?)").bind(no, photo).run();
       else if (body.removePhoto) await env.DB.prepare("DELETE FROM photos WHERE no = ?").bind(no).run();
       return json({ car: await publicView({ data: JSON.stringify(next), owner: key }, key) });
     }
-    const next = { ...car, photo: photo ? now : 0, notes: [], parkedAt: now };
+    const next = { ...car, photo: photo ? now : 0, scan: 0, scanSize: 0, notes: [], parkedAt: now };
     const r = await env.DB.prepare("INSERT INTO bays (no, data, owner) VALUES (?, ?, ?) ON CONFLICT(no) DO NOTHING").bind(no, JSON.stringify(next), key).run();
     if (!r.meta.changes) return json({ error: "Someone just took this bay." }, 409);
     if (photo) await env.DB.prepare("INSERT OR REPLACE INTO photos (no, img) VALUES (?, ?)").bind(no, photo).run();
     else await env.DB.prepare("DELETE FROM photos WHERE no = ?").bind(no).run();
+    await env.DB.prepare("DELETE FROM scan_chunks WHERE no = ?").bind(no).run();
     return json({ car: await publicView({ data: JSON.stringify(next), owner: key }, key) }, 201);
   }
 
@@ -148,10 +165,45 @@ async function bays(req, env, seg) {
     const existing = await getRow(env, no);
     if (!existing) return json({ ok: true });
     if (existing.owner !== key && !admin) return json({ error: "Only the driver can pull this car out." }, 403);
-    await env.DB.batch([env.DB.prepare("DELETE FROM bays WHERE no = ?").bind(no), env.DB.prepare("DELETE FROM photos WHERE no = ?").bind(no)]);
+    await env.DB.batch([env.DB.prepare("DELETE FROM bays WHERE no = ?").bind(no), env.DB.prepare("DELETE FROM photos WHERE no = ?").bind(no), env.DB.prepare("DELETE FROM scan_chunks WHERE no = ?").bind(no)]);
     return json({ ok: true });
   }
   return json({ error: "Method not allowed." }, 405);
+}
+
+
+// ---------- 3D scans: one GLB per car, uploaded raw, stored in pieces ----------
+const scanTries = new Map();
+async function scan(req, env, no, key, admin) {
+  const row = await getRow(env, no);
+  if (!row) return json({ error: "That bay is empty now." }, 404);
+  if (req.method === "DELETE") {
+    if (row.owner !== key && !admin) return json({ error: "Only the driver can remove the scan." }, 403);
+    await env.DB.prepare("DELETE FROM scan_chunks WHERE no = ?").bind(no).run();
+    const r = await updateCar(env, no, (car) => ({ ...car, scan: 0, scanSize: 0 }));
+    return r.error || json({ car: await publicView(r.row, key) });
+  }
+  if (req.method !== "PUT") return json({ error: "Method not allowed." }, 405);
+  if (row.owner !== key) return json({ error: "Only the driver can add a scan to this car." }, 403);
+  const now = Date.now();
+  const tries = (scanTries.get(key) || []).filter((t) => now - t < 60 * 60 * 1000);
+  if (tries.length >= 6) return json({ error: "That's a lot of uploads. Try again in an hour." }, 429);
+  tries.push(now); scanTries.set(key, tries);
+  const len = parseInt(req.headers.get("content-length") || "0", 10);
+  if (len > MAX_SCAN) return json({ error: "Scans can be up to 25 MB. Export at a lower quality and try again." }, 413);
+  const buf = new Uint8Array(await req.arrayBuffer());
+  if (buf.length > MAX_SCAN) return json({ error: "Scans can be up to 25 MB. Export at a lower quality and try again." }, 413);
+  // GLB header: magic "glTF", version 2, total length
+  const view = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  if (buf.length < 20 || view.getUint32(0, true) !== 0x46546c67 || view.getUint32(4, true) !== 2 || view.getUint32(8, true) !== buf.length)
+    return json({ error: "That isn't a GLB file. In your scan app, export as GLB (not USDZ or OBJ)." }, 400);
+  await env.DB.prepare("DELETE FROM scan_chunks WHERE no = ?").bind(no).run();
+  const stmts = [];
+  for (let i = 0, off = 0; off < buf.length; i++, off += SCAN_CHUNK)
+    stmts.push(env.DB.prepare("INSERT INTO scan_chunks (no, idx, data) VALUES (?, ?, ?)").bind(no, i, buf.subarray(off, off + SCAN_CHUNK)));
+  for (let i = 0; i < stmts.length; i += 3) await env.DB.batch(stmts.slice(i, i + 3));
+  const r = await updateCar(env, no, (car, cur) => (cur.owner === key ? { ...car, scan: now, scanSize: buf.length } : json({ error: "Someone else is parked in this bay." }, 409)));
+  return r.error || json({ car: await publicView(r.row, key) });
 }
 
 // ---------- invite, drivers, presence ----------
@@ -308,11 +360,11 @@ async function identify(req, env, key) {
 
 
 // ---------- page files, stored in Workers KV (see upload-static.sh) ----------
-const TYPES = { html: "text/html; charset=utf-8", jpg: "image/jpeg", js: "text/javascript; charset=utf-8" };
+const TYPES = { html: "text/html; charset=utf-8", jpg: "image/jpeg", js: "text/javascript; charset=utf-8", wasm: "application/wasm" };
 async function serveStatic(req, env, url) {
   if (req.method !== "GET" && req.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
   const path = url.pathname === "/" ? "/index.html" : url.pathname;
-  if (!/^\/(index\.html|bays\/bay\d{2}\.jpg|vendor\/three\.min\.js)$/.test(path)) return new Response("Not found", { status: 404 });
+  if (!/^\/(index\.html|bays\/bay\d{2}\.jpg|vendor\/(three\.min|GLTFLoader|DRACOLoader)\.js|vendor\/draco\/(draco_decoder\.js|draco_wasm_wrapper\.js|draco_decoder\.wasm))$/.test(path)) return new Response("Not found", { status: 404 });
   const body = (await env.STATIC.get(path.slice(1), "arrayBuffer")) || (await env.STATIC.get(path, "arrayBuffer"));
   if (!body) return new Response("Not found", { status: 404 });
   const ext = path.split(".").pop();
@@ -334,7 +386,7 @@ export default {
     try {
       if (seg[1] === "invite") return await invite(req, env);
       if (!(await hasInvite(req, env))) return needInvite();
-      if (seg[1] === "bays" || seg[1] === "photos") return await bays(req, env, seg);
+      if (seg[1] === "bays" || seg[1] === "photos" || seg[1] === "scans") return await bays(req, env, seg);
       const key = clean(req.headers.get("x-driver-key"), 64);
       if (key.length < 16) return json({ error: "Missing driver key." }, 400);
       if (seg[1] === "driver") return await driver(req, env, key);

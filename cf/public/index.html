@@ -22,7 +22,7 @@ html,body{height:100%}
 body{margin:0;background:var(--void);color:var(--ink);font-family:var(--f-ui);font-size:15px;overflow:hidden;-webkit-font-smoothing:antialiased}
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--hazard);outline-offset:2px}
-.app{position:relative;height:100%;overflow:hidden}
+.app{position:relative;height:100%;overflow:hidden;overflow:clip}
 
 /* stage */
 .stage{position:absolute;inset:0;overflow:hidden;background:#000}
@@ -223,10 +223,17 @@ button,input,select{font:inherit;color:inherit}
 @media (max-width:760px){
   .bayno{top:calc(env(safe-area-inset-top,0px) + 84px)}
   .bayno .n{font-size:84px}
-  .spec{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 158px);right:max(16px,env(safe-area-inset-right,0px));left:max(16px,env(safe-area-inset-left,0px));width:auto;padding:14px 16px;gap:10px}
-  .spec .model{font-size:38px}
+  .spec{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 162px);right:max(12px,env(safe-area-inset-right,0px));left:max(12px,env(safe-area-inset-left,0px));width:auto;padding:12px 14px;gap:8px}
+  .spec .model{font-size:30px;padding-right:86px}
+  .spec .make{padding-right:86px}
   .spec dl{display:none}
-  .specphoto{height:96px}
+  .specphoto{position:absolute;right:14px;top:12px;width:76px;height:56px}
+  .specphoto span{display:none}
+  .driver{padding-top:8px}
+  .driver .avatar{width:28px;height:28px;font-size:18px}
+  .driver .who b{font-size:14px}
+  .spec .acts .btn{min-height:44px;padding:0 10px;font-size:12px;letter-spacing:.08em}
+  .confirm{padding:10px;font-size:13px}
   .carwrap{width:112vw;margin-left:-56vw;bottom:41%}
   .empty{bottom:20%}
   .hint{display:none}
@@ -246,11 +253,55 @@ button,input,select{font:inherit;color:inherit}
   .app,.stage{overscroll-behavior:none}
   .brand .sub{display:none}
   .brand .mark{width:38px;height:38px;font-size:24px}
-  .chip{min-height:32px;padding:0 10px;font-size:11px;letter-spacing:.08em}
+  .chip{min-height:40px;min-width:40px;justify-content:center;padding:0 10px;font-size:11px;letter-spacing:.08em}
   .chips{flex-wrap:nowrap}
   .toast{top:calc(env(safe-area-inset-top,0px) + 64px)}
   .seg{grid-template-columns:repeat(auto-fit,minmax(58px,1fr))}
-  .drawer{width:100%}
+  .drawer{width:100%;top:auto;height:60%;height:60dvh;transform:translateY(104%);border-top:1px solid var(--line-strong);box-shadow:0 -24px 50px rgba(0,0,0,.55)}
+  .drawer.open{transform:none}
+  .drawer header{padding:14px max(16px,env(safe-area-inset-right,0px)) 10px 18px}
+  .drawer h2{font-size:30px}
+  .drawer header p{display:none}
+  .form{padding:14px max(16px,env(safe-area-inset-right,0px)) 18px 18px;gap:18px}
+  .drawer footer{padding:10px max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 10px) 18px}
+  .stage{transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+  .app.tuning .stage{transform:translateY(-24%)}
+  .app.tuning .bayno,.app.tuning .dock{visibility:hidden}
+}
+/* phones held sideways: short screens */
+@media (max-height:520px) and (orientation:landscape){
+  .bayno,.hint{display:none}
+  .hud-top{padding-top:calc(env(safe-area-inset-top,0px) + 8px)}
+  .brand .sub{display:none}
+  .brand .mark{width:34px;height:34px;font-size:22px}
+  .brand .name{font-size:24px}
+  .chip{min-height:38px;min-width:38px;justify-content:center;font-size:11px}
+  .spec{top:calc(env(safe-area-inset-top,0px) + 58px);bottom:auto;right:max(12px,env(safe-area-inset-right,0px));left:auto;width:290px;max-height:calc(100% - 196px);overflow-y:auto;padding:10px 12px;gap:6px}
+  .spec .model{font-size:26px;padding-right:80px}
+  .spec .make{padding-right:80px}
+  .spec dl{display:none}
+  .specphoto{position:absolute;right:12px;top:10px;width:70px;height:50px}
+  .specphoto span{display:none}
+  .driver{padding-top:6px}
+  .driver .avatar{width:26px;height:26px;font-size:16px}
+  .spec .acts .btn{min-height:40px;padding:0 8px;font-size:12px}
+  .dock{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
+  .dockmid{gap:6px}
+  .lvl{height:40px;min-width:64px}
+  .bay{height:58px}
+  .bay .no{font-size:26px}
+  .nav{height:58px}
+  .empty{bottom:46%}
+  .empty .tag{font-size:24px}
+  .empty p{display:none}
+  .btn.big{min-height:48px;padding:0 26px;font-size:15px}
+  .drawer{width:min(400px,54%);top:0;height:auto;bottom:0;transform:translateX(102%);border-top:0;box-shadow:-30px 0 60px rgba(0,0,0,.5),inset 1px 0 0 var(--line)}
+  .drawer.open{transform:none}
+  .app.tuning .stage{transform:translateX(-22%)}
+  .app.tuning .spec{visibility:hidden}
+  .drawer header{padding:12px 16px 10px 18px}
+  .drawer h2{font-size:28px}
+  .drawer header p{display:none}
 }
 @media (max-height:760px) and (min-width:761px){.hint{display:none}.empty{bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -345,6 +396,16 @@ button,input,select{font:inherit;color:inherit}
         </label>
         <div class="pd-status" id="photoStatus" role="status" hidden></div>
         <button type="button" class="linkbtn" id="photoRemove" hidden>Remove photo</button>
+      </div>
+      <div class="grp" id="scanGrp">
+        <span class="lab">3D scan · optional</span>
+        <label class="photodrop" for="f-scan">
+          <input class="sr" id="f-scan" type="file" accept=".glb,model/gltf-binary">
+          <span class="ico" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg></span>
+          <span class="pd-txt"><b id="scanHead">Add a 3D scan of your car</b><span id="scanSub">From Polycam, Scaniverse or similar. Export as GLB, up to 25 MB.</span></span>
+        </label>
+        <div class="pd-status" id="scanStatus" role="status" hidden></div>
+        <button type="button" class="linkbtn" id="scanRemove" hidden>Remove scan</button>
       </div>
       <div class="grp">
         <span class="lab">Driver</span>
@@ -456,6 +517,8 @@ button,input,select{font:inherit;color:inherit}
 </div>
 
 <script src="vendor/three.min.js"></script>
+<script src="vendor/GLTFLoader.js"></script>
+<script src="vendor/DRACOLoader.js"></script>
 </body>
 </html>
 <script>
@@ -588,7 +651,8 @@ const Car3D = (() => {
   if (!renderer || !renderer.getContext()) return null;
   const canvas = renderer.domElement;
   canvas.className = 'gl';
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  const coarse = matchMedia('(pointer: coarse)').matches;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : 2));
   renderer.outputEncoding = T.sRGBEncoding;
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -611,7 +675,7 @@ const Car3D = (() => {
   scene.add(new T.HemisphereLight(0xcfe3ff, 0x1a1c20, 0.55));
   const key = new T.DirectionalLight(0xffffff, 1.5);
   key.position.set(1.5, 7, 4.5); key.castShadow = true;
-  key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 6;
+  key.shadow.mapSize.set(coarse ? 512 : 1024, coarse ? 512 : 1024); key.shadow.radius = 6;
   Object.assign(key.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 20 });
   scene.add(key);
   const floor = new T.Mesh(new T.PlaneGeometry(30, 30), new T.ShadowMaterial({ opacity: 0.55 }));
@@ -678,7 +742,7 @@ const Car3D = (() => {
 
   const root = new T.Group(); scene.add(root);
   let car = null, carData = null, glowLight = null, wheels = [], headMat = null, watched = false;
-  const disposeGroup = (g) => g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (m.map) m.map.dispose(); m.dispose(); }); } });
+  const disposeGroup = (g) => g.userData.scan ? null : g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (m.map) m.map.dispose(); m.dispose(); }); } });
 
   function build(d) {
     const p = SPECS[d.body] || SPECS.sedan;
@@ -769,13 +833,74 @@ const Car3D = (() => {
   /* motion */
   const FACE = -Math.PI / 2;
   let spin = FACE + 0.75, drive = null, userHold = 0, last = performance.now(), running = true, visible = true;
-  function show(d, mode) {
-    const sig = d ? JSON.stringify([d.body, d.paint, d.finish, d.glow, (d.plate || '').toUpperCase(), (d.notes || []).length > 0]) : null;
+  /* 3D scans (GLB): loaded once per URL, fitted to car size, centred and set on the floor */
+  let gltf = null;
+  if (T.GLTFLoader) {
+    gltf = new T.GLTFLoader();
+    if (T.DRACOLoader) { const dl = new T.DRACOLoader(); dl.setDecoderPath('vendor/draco/'); gltf.setDRACOLoader(dl); }
+  }
+  const scanCache = new Map(); // url -> Promise of a fitted template group
+  // Drop the scanned ground: triangles lying entirely in the bottom few percent of the scan's height.
+  function trimGround(s) {
+    s.updateMatrixWorld(true);
+    const box = new T.Box3().setFromObject(s), h = box.max.y - box.min.y;
+    if (!(h > 0)) return;
+    const cut = box.min.y + h * 0.04, v = new T.Vector3();
+    s.traverse((o) => {
+      if (!o.isMesh || !o.geometry || !o.geometry.attributes.position) return;
+      const g = o.geometry.clone(), pos = g.attributes.position, n = pos.count;
+      const low = new Uint8Array(n);
+      for (let i = 0; i < n; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld); low[i] = v.y < cut ? 1 : 0; }
+      const src = g.index ? g.index.array : null, tri = src ? src.length : n;
+      const keep = [];
+      for (let i = 0; i + 2 < tri; i += 3) {
+        const a = src ? src[i] : i, b = src ? src[i + 1] : i + 1, c = src ? src[i + 2] : i + 2;
+        if (!(low[a] && low[b] && low[c])) keep.push(a, b, c);
+      }
+      if (keep.length === tri) return;
+      g.setIndex(keep); o.geometry = g;
+    });
+  }
+  function fitScan(scene) {
+    const g = new T.Group(); g.userData.scan = true;
+    const s = scene.clone(true);
+    trimGround(s);
+    let size = new T.Box3().setFromObject(s).getSize(new T.Vector3());
+    if (size.z > size.x) s.rotation.y = Math.PI / 2;      // put the long side along the car's length
+    s.updateMatrixWorld(true);
+    size = new T.Box3().setFromObject(s).getSize(new T.Vector3());
+    s.scale.multiplyScalar(4.6 / Math.max(size.x, size.z, 0.001));
+    s.updateMatrixWorld(true);
+    const box = new T.Box3().setFromObject(s), c = box.getCenter(new T.Vector3());
+    s.position.set(s.position.x - c.x, s.position.y - box.min.y, s.position.z - c.z);
+    s.traverse((o) => { if (o.isMesh) { o.castShadow = true; (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { if (m && 'envMapIntensity' in m) m.envMapIntensity = 1; }); } });
+    g.add(s);
+    const cs = new T.Mesh(new T.PlaneGeometry(5.4, 2.6), new T.MeshBasicMaterial({ map: contactTex, transparent: true, depthWrite: false }));
+    cs.rotation.x = -Math.PI / 2; cs.position.y = 0.005; g.add(cs);
+    return g;
+  }
+  const loadScan = (url) => {
+    if (!scanCache.has(url)) scanCache.set(url, new Promise((ok, bad) => gltf.load(url, (res) => { try { ok(fitScan(res.scene)); } catch (e) { bad(e); } }, undefined, bad)));
+    return scanCache.get(url);
+  };
+  let scanToken = 0;
+  function show(d, mode, scanUrl, onScan) {
+    const sig = d ? JSON.stringify([d.body, d.paint, d.finish, d.glow, (d.plate || '').toUpperCase(), (d.notes || []).length > 0, scanUrl || '']) : null;
     if (mode !== 'out' && sig === carData && car) return;
     if (car) { root.remove(car); disposeGroup(car); car = null; }
     carData = sig;
+    const tok = ++scanToken;
     if (!d) return;
     car = build(d); root.add(car);
+    if (scanUrl && gltf) {
+      loadScan(scanUrl).then((scene) => {
+        if (tok !== scanToken) return;
+        const g = scene.clone(true); g.userData.scan = true;
+        if (car) { root.remove(car); disposeGroup(car); }
+        car = g; wheels = []; headMat = null; root.add(car);
+        onScan && onScan(true);
+      }).catch((e) => { scanCache.delete(scanUrl); if (tok === scanToken) onScan && onScan(false, e); });
+    }
     if (mode === 'in') { drive = { t: 0, dur: 1.6, from: 9, to: 0, kind: 'in' }; spin = FACE + 0.15; root.position.z = 9; }
     else { root.position.z = 0; }
   }
@@ -792,7 +917,7 @@ const Car3D = (() => {
     const want = camera.aspect < 0.9 ? 6.0 : 6.2 / 0.56;
     const dist = Math.max(10.5, (want / 2) / Math.tan(hfov / 2));
     camera.position.set(0, dist * 0.2, dist);
-    camera.lookAt(0, camera.aspect < 0.9 ? 0.2 : 1.55, 0);
+    camera.lookAt(0, camera.aspect < 0.9 ? -0.4 : 1.55, 0);
     camera.updateProjectionMatrix();
   }
   const ease = (t) => 1 - Math.pow(1 - t, 3), easeIn = (t) => t * t * t;
@@ -831,7 +956,8 @@ const Car3D = (() => {
   return {
     canvas, show, leave, resize,
     start() { resize(); requestAnimationFrame(frame); },
-    hasCar: () => !!car, dragging: () => dragX !== null,
+    hasCar: () => !!car, dragging: () => dragX !== null, canScan: () => !!gltf,
+    aliasScan(serverUrl, localUrl) { if (scanCache.has(localUrl)) scanCache.set(serverUrl, scanCache.get(localUrl)); },
     setWatched(v) { watched = !!v; }
   };
 })();
@@ -887,7 +1013,8 @@ function renderStage(anim){
   const wrap = $('carwrap');
   const key = car ? JSON.stringify([car.body,car.paint,car.finish,car.glow,car.plate,(car.notes || []).length > 0]) + no : 'none' + no;
   if (Car3D) {
-    if (key !== state.lastDrawn) { state.lastDrawn = key; Car3D.show(car, anim ? 'in' : null); }
+    const scanUrl = car ? (car.scanLocal || (car.scan ? '/api/scans/' + no + '?v=' + car.scan : '')) : '';
+    if (key + scanUrl !== state.lastDrawn) { state.lastDrawn = key + scanUrl; Car3D.show(car, anim ? 'in' : null, scanUrl, onScanShown); }
     wrap.setAttribute('aria-label', car ? (car.make||'Car') + ' ' + (car.model||'') + ' in bay ' + no : '');
   } else if (key !== state.lastDrawn) {
     state.lastDrawn = key;
@@ -924,7 +1051,7 @@ function renderSpec(){
   const photoSrc = c.photoLocal || (c.photo ? '/api/photos/' + no + '?v=' + c.photo : '');
   spec.innerHTML = `
     ${photoSrc ? `<button class="specphoto" type="button" data-act="photo" aria-label="View ${esc(nameOf(c))}'s photo of the car"><img src="${photoSrc}" alt="" onerror="this.parentNode.remove()"><span>Photo</span></button>` : ''}
-    <div><div class="make">${esc(c.make)}${c.year ? ' · ' + esc(c.year) : ''}</div><div class="model">${esc(c.model)}</div></div>
+    <div><div class="make">${esc(c.make)}${c.year ? ' · ' + esc(c.year) : ''}${c.scan || c.scanLocal ? ' · 3D scan' : ''}</div><div class="model">${esc(c.model)}</div></div>
     <dl>
       <dt>Body</dt><dd>${esc(bodyName)}</dd>
       <dt>Paint</dt><dd><span class="swatch" style="background:${okColor(c.paint)}"></span>${esc(paintName)} · ${esc(finName)}</dd>
@@ -932,14 +1059,13 @@ function renderSpec(){
       <dt>Plate</dt><dd>${c.plate ? esc(String(c.plate).toUpperCase()) : '—'}</dd>
     </dl>
     <div class="driver"><div class="avatar" aria-hidden="true">${esc(nameOf(c).slice(0,1).toUpperCase())}</div><div class="who"><b>${esc(nameOf(c))}</b><span>Parked ${ago(c.parkedAt)}</span></div></div>
-    <div class="acts"><button class="btn ghost notesbtn" type="button" data-act="notes"><span>Wiper notes</span><span>${(c.notes || []).length}</span></button></div>
     ${canManage ? (state.confirmLeave
       ? `<div class="confirm"><span>Pull ${esc(c.model)} out of bay ${no}? The bay will be free for anyone.</span><div class="acts"><button class="btn ghost" type="button" data-act="keep">Keep it</button><button class="btn danger" type="button" data-act="leave-yes">Pull out</button></div></div>`
-      : `<div class="acts"><button class="btn ghost" type="button" data-act="edit">Tune</button><button class="btn danger" type="button" data-act="leave">Pull out</button></div>`)
+      : `<div class="acts"><button class="btn ghost" type="button" data-act="notes" aria-label="Wiper notes, ${(c.notes || []).length}">Notes · ${(c.notes || []).length}</button><button class="btn ghost" type="button" data-act="edit">Tune</button><button class="btn danger" type="button" data-act="leave">Pull out</button></div>`)
       : adminOnly ? (state.confirmLeave
       ? `<div class="confirm"><span class="adminflag">Admin</span><span>Remove ${esc(nameOf(c))}'s ${esc(c.model)} from bay ${no}? They will have to park again.</span><div class="acts"><button class="btn ghost" type="button" data-act="keep">Keep it</button><button class="btn danger" type="button" data-act="leave-yes">Remove</button></div></div>`
-      : `<div class="acts"><button class="btn danger" type="button" data-act="leave">Remove car · Admin</button></div>`)
-      : ''}
+      : `<div class="acts"><button class="btn ghost" type="button" data-act="notes" aria-label="Wiper notes, ${(c.notes || []).length}">Notes · ${(c.notes || []).length}</button><button class="btn danger" type="button" data-act="leave">Remove · Admin</button></div>`)
+      : `<div class="acts"><button class="btn ghost" type="button" data-act="notes" aria-label="Wiper notes, ${(c.notes || []).length}">Notes · ${(c.notes || []).length}</button></div>`}
   `;
   spec.querySelectorAll('[data-act]').forEach(btn => btn.addEventListener('click', () => {
     const a = btn.dataset.act;
@@ -1002,13 +1128,16 @@ function openDrawer(editing){
   state.draft = Object.assign({ bay: no, tag: lastTag, make: '', model: '', year: '', plate: '', body: 'coupe', paint: PAINTS[Math.floor(Math.random()*PAINTS.length)][1], finish: 'gloss', glow: 'none' }, base || {}, { bay: no });
   ['tag','make','model','year','plate'].forEach(k => { $('f-' + k).value = state.draft[k] || ''; $('f-' + k).classList.remove('bad'); });
   $('e-tag').hidden = true; $('e-car').hidden = true;
-  state.draft.photoData = null; state.draft.photoToken = null; state.draft.removePhoto = false; state.photoToken = (state.photoToken || 0) + 1;
+  state.draft.photoData = null; state.draft.photoToken = null; state.draft.removePhoto = false;
+  state.draft.scanFile = null; state.draft.scanLocal = ''; state.draft.removeScan = false;
+  $('f-scan').value = '';
+  setScanUI(base && base.scan ? 'This car uses a 3D scan' : '', base && base.scan ? 'Pick another GLB to replace it' : '', null); state.photoToken = (state.photoToken || 0) + 1;
   $('f-photo').value = '';
   setPhotoUI(base && base.photo ? '/api/photos/' + no + '?v=' + base.photo : (base && base.photoLocal) || '', null);
   $('drawerTitle').textContent = (editing ? 'TUNE · BAY ' : 'PARK IN BAY ') + no;
   $('saveBtn').textContent = editing ? 'Save changes' : 'Park it';
   syncDrawer();
-  $('drawer').classList.add('open'); $('drawer').setAttribute('aria-hidden','false');
+  $('drawer').classList.add('open'); $('drawer').setAttribute('aria-hidden','false'); $('app').classList.add('tuning');
   state.lastDrawn = null;
   renderStage(!editing);
   setTimeout(() => (state.draft.tag ? $('f-make') : $('f-tag')).focus(), 350);
@@ -1016,7 +1145,7 @@ function openDrawer(editing){
 
 function closeDrawer(){
   state.draft = null;
-  $('drawer').classList.remove('open'); $('drawer').setAttribute('aria-hidden','true');
+  $('drawer').classList.remove('open'); $('drawer').setAttribute('aria-hidden','true'); $('app').classList.remove('tuning'); $('app').scrollTop=0;
   state.lastDrawn = null;
   renderStage(false);
 }
@@ -1047,12 +1176,33 @@ async function save(){
   const wasEditing = state.editing;
   state.cars[no] = doc;
   state.draft = null;
-  $('drawer').classList.remove('open'); $('drawer').setAttribute('aria-hidden','true');
+  $('drawer').classList.remove('open'); $('drawer').setAttribute('aria-hidden','true'); $('app').classList.remove('tuning'); $('app').scrollTop=0;
   state.lastDrawn = null;
   render(!wasEditing);
   toast(wasEditing ? 'Saved' : 'Parked in bay ' + no);
   state.busy = true;
-  try { const r = await api('PUT', '/' + no, payload); if (doc.photoLocal && r.car && r.car.photo) r.car.photoLocal = doc.photoLocal; state.cars[no] = r.car; renderSpec(); }
+  if (d.scanFile) doc.scanLocal = d.scanLocal;
+  else if (d.removeScan) { doc.scan = 0; doc.scanSize = 0; }
+  else if (prev && state.editing) { doc.scan = prev.scan; doc.scanSize = prev.scanSize; doc.scanLocal = prev.scanLocal; }
+  try {
+    const r = await api('PUT', '/' + no, payload);
+    if (doc.photoLocal && r.car && r.car.photo) r.car.photoLocal = doc.photoLocal;
+    if (doc.scanLocal) r.car.scanLocal = doc.scanLocal;
+    state.cars[no] = r.car; renderSpec();
+    if (d.scanFile) {
+      try {
+        const up = await uploadScan(no, d.scanFile);
+        if (Car3D) Car3D.aliasScan('/api/scans/' + no + '?v=' + up.car.scan, d.scanLocal);
+        state.cars[no] = up.car; state.lastDrawn = null; render(false); toast('Scan uploaded');
+      } catch (er) {
+        const c = state.cars[no]; if (c) { delete c.scanLocal; c.scan = prev ? prev.scan || 0 : 0; }
+        state.lastDrawn = null; render(false); toast(er.message + ' Your car is parked without it.');
+      }
+    } else if (d.removeScan) {
+      try { const rm = await post('/api/bays/' + no + '/scan', null, 'DELETE'); state.cars[no] = rm.car; state.lastDrawn = null; render(false); }
+      catch (er) { toast(er.message); }
+    }
+  }
   catch (e) { toast(e.message); delete state.cars[no]; if (prev) state.cars[no] = prev; state.lastDrawn = null; render(false); }
   finally { state.busy = false; refresh(); }
 }
@@ -1073,6 +1223,60 @@ async function leave(){
   };
   if (Car3D) { state.leaving = true; Car3D.leave(() => { state.leaving = false; finish(); }); }
   else { const m = wrap.firstElementChild; if (m) { m.classList.remove('car-in'); void m.offsetWidth; m.classList.add('car-out'); } setTimeout(finish, 850); }
+}
+
+/* ---------- 3D scans ---------- */
+const MAX_SCAN = 25 * 1024 * 1024;
+const mb = (n) => (n / 1048576).toFixed(n < 10485760 ? 1 : 0) + ' MB';
+function setScanUI(head, sub, status, isErr, busy){
+  $('scanHead').textContent = head || 'Add a 3D scan of your car';
+  $('scanSub').textContent = sub || 'From Polycam, Scaniverse or similar. Export as GLB, up to 25 MB.';
+  $('scanRemove').hidden = !head;
+  const st = $('scanStatus');
+  st.hidden = !status; st.classList.toggle('err', !!isErr);
+  st.innerHTML = status ? (busy ? '<span class="spin" aria-hidden="true"></span>' : '') + '<span></span>' : '';
+  if (status) st.lastChild.textContent = status;
+}
+function onScanShown(ok){
+  if (!state.draft || !state.draft.scanLocal) return;
+  if (ok) setScanUI('Scan ready', state.draft.scanFile.name + ' · ' + mb(state.draft.scanFile.size), 'Your scan is in the bay. Drag it to look around.');
+  else {
+    URL.revokeObjectURL(state.draft.scanLocal); state.draft.scanFile = null; state.draft.scanLocal = ''; $('f-scan').value = '';
+    setScanUI('', '', "Couldn't open that scan. Export it again as GLB and try once more.", true);
+    state.lastDrawn = null; renderStage(false);
+  }
+}
+$('f-scan').addEventListener('change', async e => {
+  const file = e.target.files && e.target.files[0];
+  if (!file || !state.draft) return;
+  const fail = (m) => { $('f-scan').value = ''; setScanUI('', '', m, true); };
+  if (!Car3D || !Car3D.canScan()) return fail("3D scans can't be shown on this device.");
+  if (/\.(usdz|obj|ply|stl|fbx)$/i.test(file.name)) return fail('That format isn\'t supported. In your scan app, export as GLB.');
+  if (file.size > MAX_SCAN) return fail('That scan is ' + mb(file.size) + '. Scans can be up to 25 MB, so export at a lower quality.');
+  const head = new DataView(await file.slice(0, 12).arrayBuffer());
+  if (head.byteLength < 12 || head.getUint32(0, true) !== 0x46546c67) return fail("That isn't a GLB file. In your scan app, export as GLB.");
+  if (state.draft.scanLocal) URL.revokeObjectURL(state.draft.scanLocal);
+  state.draft.scanFile = file; state.draft.scanLocal = URL.createObjectURL(file); state.draft.removeScan = false;
+  setScanUI('Scan ready', file.name + ' · ' + mb(file.size), 'Loading your scan…', false, true);
+  state.lastDrawn = null; renderStage(false);
+});
+$('scanRemove').addEventListener('click', () => {
+  const d = state.draft; if (!d) return;
+  if (d.scanLocal) URL.revokeObjectURL(d.scanLocal);
+  d.removeScan = state.editing && !!d.scan; d.scanFile = null; d.scanLocal = ''; d.scan = 0; $('f-scan').value = '';
+  setScanUI('', '', null); state.lastDrawn = null; renderStage(false);
+});
+function uploadScan(no, file){
+  return new Promise((ok, bad) => {
+    const x = new XMLHttpRequest();
+    x.open('PUT', '/api/bays/' + no + '/scan');
+    x.setRequestHeader('x-driver-key', driverKey);
+    x.setRequestHeader('content-type', 'model/gltf-binary');
+    x.upload.onprogress = (ev) => { if (ev.lengthComputable) toast('Uploading scan ' + Math.round(ev.loaded / ev.total * 100) + '%'); };
+    x.onload = () => { let r = {}; try { r = JSON.parse(x.responseText); } catch (er) {} if (x.status < 300) ok(r); else bad(new Error(r.error || 'The scan upload failed. Try again.')); };
+    x.onerror = () => bad(new Error('The scan upload failed. Check your connection and try again.'));
+    x.send(file);
+  });
 }
 
 /* ---------- car photo ---------- */
