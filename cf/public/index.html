@@ -6,6 +6,13 @@
 <title>Garage B1</title>
 <meta name="description" content="A shared underground garage. Pick a bay, tune your car, park it for the crew to see.">
 <meta name="theme-color" content="#06080A">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Garage">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Saira+Semi+Condensed:wght@400;500;600;700&display=swap">
 <style>
@@ -469,6 +476,7 @@ button,input,select{font:inherit;color:inherit}
         <span class="err" id="e-drv" hidden></span>
         <button class="btn" type="submit" id="drvGo">Save my driver</button>
       </form>
+      <div id="installRow" hidden style="display:flex;flex-direction:column;gap:8px"><hr style="width:100%"><p id="installHelp">Put the garage on your home screen. It opens full screen, like an app.</p><button class="btn" type="button" id="installBtn">Install app</button></div>
       <hr>
       <div class="acts"><button class="btn ghost" type="button" id="adminBtn" aria-pressed="false"><span id="adminTxt">Admin</span></button><button class="btn ghost" type="button" id="drvClose">Done</button></div>
     </div>
@@ -1613,6 +1621,29 @@ setInterval(() => {
   if (now - lastBeat >= (idle ? 60000 : 30000)) { lastBeat = now; heartbeat(); }
 }, 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+})();
+
+// ---- install as an app (Android/Chrome: one-tap prompt; iPhone: Share > Add to Home Screen) ----
+(() => {
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+  if (standalone) return;
+  let promptEvt = null;
+  const el = (id) => document.getElementById(id);
+  const row = el('installRow'), btn = el('installBtn'), help = el('installHelp');
+  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); promptEvt = e; row.hidden = false; btn.hidden = false; });
+  addEventListener('appinstalled', () => { row.hidden = true; promptEvt = null; });
+  if (/iphone|ipad|ipod/i.test(navigator.userAgent)) {
+    row.hidden = false; btn.hidden = true;
+    help.textContent = 'Put the garage on your home screen: tap Share, then "Add to Home Screen". Sign in with your driver name and PIN there, since the home screen app keeps its own login.';
+  }
+  btn.addEventListener('click', async () => {
+    if (!promptEvt) return;
+    promptEvt.prompt();
+    const { outcome } = await promptEvt.userChoice;
+    promptEvt = null;
+    if (outcome === 'accepted') row.hidden = true;
+  });
 })();
 </script>
 </body>
