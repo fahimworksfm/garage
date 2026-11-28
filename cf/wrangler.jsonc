@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "garage-b1",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-09-01",
+  "kv_namespaces": [{ "binding": "STATIC", "id": "32af647c74b6473192739e639f5e929f" }],
+  "d1_databases": [
+    { "binding": "DB", "database_name": "garage-b1", "database_id": "d11718bb-6bad-4515-a6bd-7dffbd387714", "migrations_dir": "migrations" }
+  ],
+  "vars": { "DAILY_PHOTO_LIMIT": "20" },
+  "observability": { "enabled": true }
+}

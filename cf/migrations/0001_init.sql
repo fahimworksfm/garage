@@ -1,0 +1,15 @@
+-- Garage B1 schema
+CREATE TABLE IF NOT EXISTS bays (
+  no TEXT PRIMARY KEY,
+  data TEXT NOT NULL,          -- car JSON: fields, notes, photo version, parkedAt
+  owner TEXT NOT NULL,         -- driver key of whoever parked it
+  version INTEGER NOT NULL DEFAULT 1
+);
+CREATE TABLE IF NOT EXISTS photos (no TEXT PRIMARY KEY, img BLOB NOT NULL);
+CREATE TABLE IF NOT EXISTS drivers (
+  id TEXT PRIMARY KEY, name TEXT NOT NULL, salt TEXT NOT NULL, hash TEXT NOT NULL,
+  key TEXT NOT NULL, fails TEXT NOT NULL DEFAULT '[]', locked_until INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS driver_keys (kid TEXT PRIMARY KEY, id TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS presence (kid TEXT PRIMARY KEY, name TEXT NOT NULL, bay TEXT, at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS usage (day TEXT PRIMARY KEY, n INTEGER NOT NULL);

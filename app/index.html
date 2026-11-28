@@ -1039,6 +1039,11 @@ async function save(){
     parkedAt: state.editing && prev ? (prev.parkedAt || Date.now()) : Date.now()
   };
   try { localStorage.setItem('garage.tag', doc.tag); } catch (e) {}
+  const payload = Object.assign({}, doc);
+  if (prev && state.editing) doc.notes = prev.notes;
+  if (d.photoData) { payload.photo = d.photoData; payload.photoToken = d.photoToken; doc.photoLocal = 'data:image/jpeg;base64,' + d.photoData; }
+  else if (d.removePhoto) { payload.removePhoto = true; doc.photo = 0; }
+  else if (prev && state.editing) { doc.photo = prev.photo; doc.photoLocal = prev.photoLocal; }
   const wasEditing = state.editing;
   state.cars[no] = doc;
   state.draft = null;
@@ -1047,11 +1052,7 @@ async function save(){
   render(!wasEditing);
   toast(wasEditing ? 'Saved' : 'Parked in bay ' + no);
   state.busy = true;
-  const payload = Object.assign({}, doc);
-  if (d.photoData) { payload.photo = d.photoData; payload.photoToken = d.photoToken; doc.photoLocal = 'data:image/jpeg;base64,' + d.photoData; }
-  else if (d.removePhoto) { payload.removePhoto = true; doc.photo = 0; }
-  else if (prev && state.editing) { doc.photo = prev.photo; doc.photoLocal = prev.photoLocal; }
-  try { const r = await api('PUT', '/' + no, payload); state.cars[no] = r.car; }
+  try { const r = await api('PUT', '/' + no, payload); if (doc.photoLocal && r.car && r.car.photo) r.car.photoLocal = doc.photoLocal; state.cars[no] = r.car; renderSpec(); }
   catch (e) { toast(e.message); delete state.cars[no]; if (prev) state.cars[no] = prev; state.lastDrawn = null; render(false); }
   finally { state.busy = false; refresh(); }
 }
