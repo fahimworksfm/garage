@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
+    "build:garage": "python blender/build_garage.py",
     "build:three": "esbuild build/three-entry.js --bundle --minify --format=esm --target=es2020 --outfile=public/vendor/three-garage.js && rm -rf public/vendor/draco && cp -r node_modules/three/examples/jsm/libs/draco/ public/vendor/draco && rm -rf public/vendor/draco/gltf public/vendor/draco/README.md"
   },
   "devDependencies": {
