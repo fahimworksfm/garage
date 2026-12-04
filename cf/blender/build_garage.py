@@ -21,10 +21,13 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--out", required=True)
 ap.add_argument("--tmp", required=True)
 ap.add_argument("--quick", action="store_true", help="low samples and sizes, for a fast look")
+ap.add_argument("--style", choices=["wayfinding", "hazard"], default="wayfinding",
+                help="wayfinding: light concrete, solid yellow pillar bases, like a real parking garage. hazard: dark, with striped pillars")
 args = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:])
 os.makedirs(args.tmp, exist_ok=True)
 
 QUICK = args.quick
+WAY = args.style == "wayfinding"
 ATLAS = 1024 if QUICK else 2048      # module atlas size (colour and emission)
 LIGHT = 512 if QUICK else 1024       # lighting bake size (smooth, upscaled later)
 END_ATLAS = 512 if QUICK else 1024
@@ -80,11 +83,11 @@ def mat(name, color, rough=0.85, emit=None, strength=0.0, tex=None):
 M = {
     "floor": mat("floor", (0.11, 0.115, 0.12), 0.7, tex="concrete"),
     "wall": mat("wall", (0.42, 0.43, 0.44), tex="concrete"),
-    "wallLow": mat("wallLow", (0.07, 0.075, 0.08)),
+    "wallLow": mat("wallLow", (0.2, 0.21, 0.2) if WAY else (0.07, 0.075, 0.08), tex="concrete" if WAY else None),
     "ceiling": mat("ceiling", (0.3, 0.31, 0.32), tex="concrete"),
     "beam": mat("beam", (0.34, 0.35, 0.36), tex="concrete"),
-    "pillar": mat("pillar", (0.5, 0.5, 0.5), tex="concrete"),
-    "hazard": mat("hazard", (0.9, 0.6, 0.0), 0.6, tex="hazard"),
+    "pillar": mat("pillar", (0.62, 0.62, 0.6) if WAY else (0.5, 0.5, 0.5), tex="concrete"),
+    "hazard": mat("hazard", (0.89, 0.54, 0.03), 0.6) if WAY else mat("hazard", (0.9, 0.6, 0.0), 0.6, tex="hazard"),  # pillar base: solid yellow paint, or black/yellow stripes
     "yellow": mat("yellow", (0.92, 0.62, 0.0), 0.6),
     "white": mat("white", (0.8, 0.8, 0.78), 0.6),
     "band": mat("band", (0.85, 0.85, 0.85), 0.6),
@@ -252,7 +255,7 @@ def bake_set(objs, name, size, kind, light_size):
         print(f"baked {name} {pass_name} {res}px", flush=True)
     return out
 
-def combine(b, path, k=None, exposure_target=0.13):
+def combine(b, path, k=None, exposure_target=0.15 if WAY else 0.13):
     from PIL import Image
     size = b["color"].shape[0]
     # smooth the lighting a little (noise) and bring it up to the colour atlas size

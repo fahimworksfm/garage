@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Garage B1</title>
 <meta name="description" content="A shared underground garage. Pick a bay, tune your car, park it for the crew to see.">
-<meta name="theme-color" content="#06080A">
+<meta name="theme-color" content="#2E3134">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=3">
-<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png?v=3">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=4">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png?v=4">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Garage">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Saira+Semi+Condensed:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800;900&display=swap">
 <style>
 /* Layout: one full-screen garage stage; HUD pinned to the corners, bay selector along the bottom, tuning drawer from the right. */
 :root{
@@ -229,9 +229,120 @@ button,input,select{font:inherit;color:inherit}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .banner{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 76px);transform:translateX(-50%);max-width:calc(100% - 32px);padding:8px 14px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);font-size:13px;color:var(--ink-dim);text-align:center}
 
+/* ===== Wayfinding skin: parking-garage signage. Concrete greys, white signs, one colour per level ===== */
+:root{
+  --void:#2E3134; --panel:#3A3D40; --panel-solid:#FFFFFF; --line:rgba(17,17,17,.12); --line-strong:rgba(17,17,17,.24);
+  --ink:#FFFFFF; --ink-dim:#D6D8DA; --hazard:#F2C230; --hazard-ink:#111111; --danger:#B3261E; --ok:#1E8A46;
+  --sign:#FFFFFF; --sign-ink:#111111; --sign-dim:#4A4D50; --soft:#EDEEEF; --tile:#45484B; --lvl:#1D4FA8;
+  --f-display:"Overpass","Arial Narrow",system-ui,sans-serif; --f-ui:"Overpass",system-ui,sans-serif;
+}
+body{font-synthesis:none}
+.stage{background:#7E817F}
+.flicker{display:none}
+.shade{background:linear-gradient(180deg,rgba(46,49,52,.35) 0%,transparent 14%,transparent 66%,rgba(46,49,52,.9) 100%)}
+.lvl,.brand .mark,.spec,.avatar,.mcard,.btn,.mini-av,.bay,.chip,.nav,.seg button,.in,.photodrop,.x,.mtile,.paint,.peeps li button,.toast,.banner,.watch,.specphoto,.confirm,.photodrop img,.photodrop .ico{clip-path:none;border-radius:6px}
+/* type: one sturdy sign face, heavy for numbers, little letter-spacing */
+.brand .name,.bayno .n,.spec .model,.lvl b,.bay .no,.mcard h2,.drawer h2,.empty .tag,.mtile b,.maprow .lv{font-weight:900;letter-spacing:0}
+/* buttons */
+.btn{--bg:var(--lvl);--fg:#fff;border-radius:6px;font-weight:800;letter-spacing:.02em;text-transform:none}
+.btn.ghost{--bg:var(--soft);--fg:var(--sign-ink);box-shadow:none}
+.btn.danger{--bg:var(--soft);--fg:#B3261E}
+.btn.big{font-size:18px}
+.key{border-radius:4px}
+/* HUD */
+.brand .mark{background:#1D4FA8;color:#fff;border-radius:6px;font-weight:900;padding-top:3px}
+.brand .name{font-size:28px;line-height:1;letter-spacing:.01em;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+.brand .sub{color:#fff;letter-spacing:.12em;font-weight:700;text-shadow:0 1px 6px rgba(0,0,0,.4)}
+.chip{background:var(--sign);color:var(--sign-ink);backdrop-filter:none;box-shadow:0 2px 8px rgba(0,0,0,.18);font-weight:800;letter-spacing:.04em;text-transform:none}
+.chipbtn:hover{background:var(--soft)}
+.chipbtn[aria-pressed="true"]{background:var(--sign-ink);color:#fff}
+.dot{box-shadow:none}
+.bayno{line-height:1}
+.bayno .lbl{display:block;width:fit-content;padding:5px 10px 3px;background:var(--sign-ink);color:#fff;font-weight:800;letter-spacing:.12em;border-radius:4px}
+.bayno .n{display:inline-block;margin-top:8px;padding:10px 16px 2px;background:var(--sign);color:var(--sign-ink);border-radius:8px;font-size:clamp(56px,8vw,104px);line-height:1;text-shadow:none;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+.watch{background:var(--sign-ink);border-radius:4px;color:#7BE0A0}
+/* spec card: a white sign with a black header strip */
+.spec{background:var(--sign);color:var(--sign-ink);backdrop-filter:none;box-shadow:0 10px 30px rgba(0,0,0,.3);border-radius:8px}
+.spec::before{content:"BAY " attr(data-bay);align-self:flex-start;padding:4px 8px 2px;background:var(--sign-ink);color:#fff;border-radius:4px;font-size:11px;font-weight:800;letter-spacing:.12em}
+.spec .make{color:var(--sign-dim);font-weight:700;letter-spacing:.06em}
+.spec .model{font-size:40px;line-height:1.05;letter-spacing:-.01em}
+.spec dt{color:var(--sign-dim);font-weight:700;letter-spacing:.06em}
+.spec dd{font-weight:800}
+.swatch{border-radius:3px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.driver{border-top:1px solid var(--line)}
+.driver .who span{color:var(--sign-dim)}
+.avatar,.mini-av{background:var(--sign-ink);color:#fff;border-radius:6px;font-weight:900;padding-top:2px}
+.specphoto{background:#D9DBDC;border-radius:6px}
+.specphoto span{background:var(--sign-ink);color:#fff;border-radius:4px}
+.confirm{background:#FBEAEA;box-shadow:inset 0 0 0 1px rgba(179,38,30,.35);color:var(--sign-ink)}
+/* level tabs: each level wears its colour; the current one gets a white outline */
+.lvl{background:var(--c,#45484B);backdrop-filter:none;box-shadow:none;color:rgba(255,255,255,.8);border:3px solid transparent;box-sizing:border-box}
+.lvl b{color:#fff;font-size:22px;padding-top:4px}
+.lvl span{color:rgba(255,255,255,.8);font-weight:700}
+.lvl[aria-pressed="true"]{background:var(--c,#45484B);border-color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.lvl[aria-pressed="true"] b,.lvl[aria-pressed="true"] span{color:#fff}
+.nav{background:var(--tile);border-radius:6px;box-shadow:none}
+.nav:hover{background:#55585B}
+.bay{background:var(--tile);backdrop-filter:none;box-shadow:none;border-radius:6px}
+.bay:not(.full){background:#3A3D40;outline:2px dashed #9A9EA3;outline-offset:-2px}
+.bay:hover{background:#55585B}
+.bay .no{font-size:28px;line-height:1;padding-top:3px}
+.bay .st{font-weight:700;letter-spacing:.02em;text-transform:none;color:#D6D8DA}
+.bay .pip{border-radius:50%;transform:none}
+.bay[aria-current="true"]{background:var(--sign);color:var(--sign-ink);outline:0;box-shadow:inset 0 -6px 0 var(--lvl),0 6px 16px rgba(0,0,0,.3)}
+.bay[aria-current="true"] .st{color:var(--sign-ink)}
+.bay[aria-current="true"] .pip{box-shadow:inset 0 0 0 1.5px var(--sign-ink)}
+.hint{letter-spacing:.04em;text-transform:none;font-weight:700}
+.empty .tag{font-size:34px;letter-spacing:0;text-shadow:0 2px 14px rgba(0,0,0,.5)}
+/* drawer, forms and modals: white sign panels with dark text */
+.modal,.gate{background:rgba(30,32,34,.6)}
+.mcard,.drawer{color:var(--sign-ink)}
+.mcard{border-radius:8px;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.mcard p,.drawer header p,.field,.mcard .field,.pd-txt span,.peeps small,.photoview .cap{color:var(--sign-dim)}
+.mcard h2{font-size:32px;line-height:1.05}
+.drawer h2{font-size:32px;line-height:1.05}
+.drawer{box-shadow:-20px 0 50px rgba(0,0,0,.35)}
+.drawer header{border-bottom:1px solid var(--line);background:var(--sign-ink);color:#fff}
+.drawer header p{color:#D6D8DA;letter-spacing:.06em;text-transform:none;font-weight:700}
+.drawer header .x{background:rgba(255,255,255,.12);color:#fff}
+.drawer footer{border-top:1px solid var(--line)}
+.x{background:var(--soft);color:var(--sign-ink);border-radius:6px}
+.grp>.lab,.adminflag{color:var(--sign-ink);letter-spacing:.1em;font-weight:900}
+.field{letter-spacing:.02em;font-weight:700}
+.in{background:var(--soft);color:var(--sign-ink);box-shadow:inset 0 0 0 1px var(--line);font-weight:600}
+.in:focus{box-shadow:inset 0 0 0 2px var(--lvl)}
+.in::placeholder{color:#8A8D90}
+.seg button{background:var(--soft);color:var(--sign-ink);box-shadow:none;font-weight:800;letter-spacing:.02em;text-transform:none}
+.seg button[aria-pressed="true"]{background:var(--sign-ink);color:#fff}
+.paint{border-radius:6px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+.paint[aria-pressed="true"]::after{border-radius:9px;box-shadow:0 0 0 3px var(--sign-ink)}
+.photodrop{background:var(--soft);box-shadow:none;outline:2px dashed #9A9EA3;outline-offset:-2px;color:var(--sign-ink)}
+.photodrop:hover{background:#E2E4E5}
+.photodrop .ico{background:#fff;color:var(--sign-ink)}
+.linkbtn{color:var(--sign-dim)}
+.err,.pd-status.err{color:#B3261E}
+.pd-status{color:var(--sign-ink)}
+.spin{border-color:rgba(17,17,17,.15);border-top-color:var(--lvl)}
+.mcard hr{border-top-color:var(--line)}
+.mtile{background:var(--soft);color:var(--sign-ink);box-shadow:none}
+.mtile span{color:var(--sign-dim)}
+.mtile:hover{background:#E2E4E5}
+.mtile.full{box-shadow:inset 0 -5px 0 var(--paint,#888)}
+.mtile.full span{color:var(--sign-ink)}
+.mtile.cur{background:var(--sign-ink);color:#fff}
+.mtile.cur span{color:#fff}
+.mtile .eye{color:var(--ok)}
+.peeps li button{background:var(--soft);color:var(--sign-ink);box-shadow:none}
+.peeps li button:hover{background:#E2E4E5}
+.notelist li{border-radius:4px;background:#FFF6CF;box-shadow:0 1px 0 rgba(0,0,0,.15)}
+.notelist .empty-n{color:var(--sign-dim)}
+.toast{background:var(--sign-ink);color:#fff;border-radius:6px;font-weight:800}
+.banner{background:var(--sign);color:var(--sign-ink);box-shadow:0 2px 10px rgba(0,0,0,.2)}
+:focus-visible{outline:3px solid #F2C230;outline-offset:2px}
+
 @media (max-width:760px){
   .bayno{top:calc(env(safe-area-inset-top,0px) + 84px)}
-  .bayno .n{font-size:84px}
+  .bayno .n{font-size:56px}
   .spec{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 162px);right:max(12px,env(safe-area-inset-right,0px));left:max(12px,env(safe-area-inset-left,0px));width:auto;padding:12px 14px;gap:8px}
   .spec .model{font-size:30px;padding-right:86px}
   .spec .make{padding-right:86px}
@@ -309,6 +420,7 @@ button,input,select{font:inherit;color:inherit}
   .drawer.open{transform:none}
   .app.tuning .stage{transform:translateX(-22%)}
   .app.tuning .spec{visibility:hidden}
+  .spec::before{display:none}
   .drawer header{padding:12px 16px 10px 18px}
   .drawer h2{font-size:28px}
   .drawer header p{display:none}
@@ -357,7 +469,7 @@ button,input,select{font:inherit;color:inherit}
 
   <div class="hud-top">
     <div class="brand">
-      <div class="mark" aria-hidden="true">G</div>
+      <div class="mark" aria-hidden="true">P</div>
       <div><div class="name">GARAGE</div><div class="sub" id="levelSub">Level B1 · 12 bays</div></div>
     </div>
     <div class="chips">
@@ -643,7 +755,7 @@ function carSVG(car, uid) {
     : `<path d="M${cx-66} ${hlY+4} L${cx+66} ${hlY+4} L${cx+56} ${hlY+30} L${cx-56} ${hlY+30} Z" fill="#07090C"/><path d="M${cx-58} ${hlY+13} H${cx+58} M${cx-54} ${hlY+22} H${cx+54}" stroke="#8A939C" stroke-opacity=".35" stroke-width="2"/>`}
   <!-- lower intake + plate -->
   <path d="M${L+70} ${b.base-26} L${R-70} ${b.base-26} L${R-90} ${b.base-6} L${L+90} ${b.base-6} Z" fill="#07090C" opacity=".85"/>
-  ${plate?`<rect x="${cx-48}" y="${b.base-46}" width="96" height="24" rx="3" fill="#F2F2EC" stroke="#1A1A1A" stroke-width="1.5"/><text x="${cx}" y="${b.base-28.5}" text-anchor="middle" font-family="Saira Semi Condensed, Arial Narrow, sans-serif" font-weight="700" font-size="16" letter-spacing="1.5" fill="#111">${plate}</text>`:''}
+  ${plate?`<rect x="${cx-48}" y="${b.base-46}" width="96" height="24" rx="3" fill="#F2F2EC" stroke="#1A1A1A" stroke-width="1.5"/><text x="${cx}" y="${b.base-28.5}" text-anchor="middle" font-family="Overpass, Arial Narrow, sans-serif" font-weight="700" font-size="16" letter-spacing="1.5" fill="#111">${plate}</text>`:''}
   <!-- fog lights -->
   <rect x="${L+40}" y="${b.base-24}" width="30" height="6" rx="3" fill="#E9F3FF" opacity=".85"/>
   <rect x="${R-70}" y="${b.base-24}" width="30" height="6" rx="3" fill="#E9F3FF" opacity=".85"/>
@@ -691,13 +803,14 @@ const Car3D = (() => {
   addEventListener('unhandledrejection', e => { if (gpuTrouble(e.reason && (e.reason.message || e.reason))) useWebGL('rejection'); });
 
   const scene = new T.Scene();
-  scene.background = new T.Color(0x06080a);           // the dark beyond the open end of a row
+  scene.background = new T.Color(0x2e3134);           // the shadowed concrete beyond the open end of a row
   const camera = new T.PerspectiveCamera(30, 1, 0.1, 80);
 
   /* the garage: bays built in Blender with baked lighting (models/garage.glb); see cf/blender/build_garage.py */
   const BAY_W = 6, BACK = -3.4;
-  const GARAGE_SHADE = 0.62;   // darkens the baked garage a little: moody, and lets the cars stand out
-  const LEVEL_COLORS = ['#1D4FA8', '#1E7A3C', '#C25A10', '#6B3FA0', '#B3261E'];
+  const GARAGE_SHADE = 0.8;    // the baked garage, a little under full so the cars stand out
+  const LEVEL_COLORS = ['#1D4FA8', '#1E7A3C', '#B04E0C', '#6B3FA0', '#B3261E'];
+  const LEVEL_NAMES = ['BLUE', 'GREEN', 'ORANGE', 'PURPLE', 'RED'];
   const garage = new T.Group(); scene.add(garage);
   let parts = null, level = -1, bayX = 0, camX = 0, levelBuilt = '', neighbourSig = '';
 
@@ -743,7 +856,7 @@ const Car3D = (() => {
     const c = document.createElement('canvas'); c.width = 256; c.height = 64;
     const g = c.getContext('2d'); g.fillStyle = '#F2F2EC'; g.fillRect(0, 0, 256, 64);
     g.strokeStyle = '#1a1a1a'; g.lineWidth = 4; g.strokeRect(2, 2, 252, 60);
-    g.fillStyle = '#111'; g.font = '700 40px "Saira Semi Condensed", "Arial Narrow", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#111'; g.font = '800 40px Overpass, "Arial Narrow", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText(txt, 128, 35);
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t;
   };
@@ -894,6 +1007,20 @@ const Car3D = (() => {
     g.fillText(text, w / 2, h / 2 + h * 0.06);
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t;
   };
+  /* parking signs: the level stripe along the back wall and a white plate with the bay number */
+  const canvasTex = (w, h, draw) => {
+    const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'));
+    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t;
+  };
+  const levelSignTex = (lv) => canvasTex(1200, 200, g => {
+    g.fillStyle = '#ffffff'; g.beginPath(); g.arc(100, 100, 78, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#111111'; g.font = '900 78px Overpass, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('B' + (lv + 1), 100, 108);
+    g.fillStyle = '#ffffff'; g.font = '800 84px Overpass, Arial, sans-serif'; g.textAlign = 'left'; g.fillText('LEVEL B' + (lv + 1) + ' \u00b7 ' + LEVEL_NAMES[lv % LEVEL_NAMES.length], 210, 108);
+  });
+  const plateTexFor = (no) => canvasTex(512, 340, g => {
+    g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(6, 6, 500, 328, 26); g.fill();
+    g.fillStyle = '#111111'; g.font = '900 250px Overpass, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(no, 256, 196);
+  });
   const decal = (tex, w, h, opacity, tint) => new T.Mesh(new T.PlaneGeometry(w, h),
     new T.MeshBasicMaterial({ map: tex, color: tint, transparent: true, opacity, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2 }));
   function clearGarage() {
@@ -901,7 +1028,7 @@ const Car3D = (() => {
   }
   function buildLevel(lv) {
     if (!parts) return;
-    const sig = lv + '|' + (document.fonts && document.fonts.check('700 100px Teko') ? 'f' : 'n');
+    const sig = lv + '|' + (document.fonts && document.fonts.check('900 100px Overpass') ? 'f' : 'n');
     if (sig === levelBuilt) return;
     levelBuilt = sig; clearGarage();
     const tint = new T.Color(LEVEL_COLORS[lv % LEVEL_COLORS.length]);
@@ -910,11 +1037,11 @@ const Car3D = (() => {
       const x = i * BAY_W, no = String(lv * 6 + i + 1).padStart(2, '0');
       const m = parts.Module.clone(); m.position.x = x; garage.add(m);
       const b = parts.LevelBand.clone(); b.material = bandMat; b.position.x = x; garage.add(b);
-      const wall = decal(decalTex(no, 512, 256, '700 250px Teko, Impact, sans-serif', '#ffffff'), 1.5, 0.75, 0.82, 0x15181c);
-      wall.position.set(x, 2.95, BACK + 0.02); wall.userData.own = true; garage.add(wall);
-      const tag = decal(decalTex('B' + (lv + 1), 256, 128, '700 120px Teko, Impact, sans-serif', '#ffffff'), 0.9, 0.45, 0.95, 0xffffff);
-      tag.position.set(x - 2.2, 2.25, BACK + 0.022); tag.userData.own = true; garage.add(tag);
-      const floorNo = decal(decalTex(no, 512, 256, '700 250px Teko, Impact, sans-serif', '#ffffff'), 1.6, 0.8, 0.55, 0xd8dade);
+      const wall = decal(plateTexFor(no), 0.95, 0.63, 1, 0xe4e6e6);
+      wall.position.set(x, 2.86, BACK + 0.02); wall.userData.own = true; garage.add(wall);
+      const tag = decal(levelSignTex(lv), 2.7, 0.45, 1, 0xf2f2f2);
+      tag.position.set(x - 1.45, 2.25, BACK + 0.022); tag.userData.own = true; garage.add(tag);
+      const floorNo = decal(decalTex(no, 512, 256, '900 230px Overpass, Arial, sans-serif', '#ffffff'), 1.6, 0.8, 0.7, 0xe8e8e6);
       floorNo.rotation.x = -Math.PI / 2; floorNo.position.set(x, 0.006, 3.35); floorNo.userData.own = true; garage.add(floorNo);
     }
     const right = new T.Group(); right.add(parts.EndWall.clone(), parts.EdgePillar.clone()); right.position.x = 5 * BAY_W; garage.add(right);
@@ -922,7 +1049,7 @@ const Car3D = (() => {
     envDirty = true;
   }
   if (gltfLoader) {
-    gltfLoader.load('models/garage.glb?v=3', (res) => {
+    gltfLoader.load('models/garage.glb?v=4', (res) => {
       const found = {};
       res.scene.updateMatrixWorld(true);
       res.scene.traverse(o => {
@@ -1123,14 +1250,16 @@ const nameOf = (c) => (c && c.tag) ? c.tag : 'Someone';
 const mine = (c) => !!c && !!c.mine;
 
 /* ---------- render ---------- */
+const LEVEL_HUES = ['#1D4FA8', '#1E7A3C', '#B04E0C', '#6B3FA0', '#B3261E'];   // each level has its own colour, like a real parking garage
 function renderBays(){
   const host = $('bays');
   host.innerHTML = '';
   const lv = levelOf(state.cur);
   const levels = Math.ceil(BAYS.length / PER_LEVEL);
+  $('app').style.setProperty('--lvl', LEVEL_HUES[lv % LEVEL_HUES.length]);
   $('levels').innerHTML = Array.from({ length: levels }, (_, k) => {
     const n = BAYS.filter((no, i) => levelOf(i) === k && state.cars[no]).length;
-    return `<button class="lvl" type="button" data-lvl="${k}" aria-pressed="${k === lv}" aria-label="Level B${k + 1}, ${n} of ${PER_LEVEL} parked"><b>B${k + 1}</b><span>${n}/${PER_LEVEL}</span></button>`;
+    return `<button class="lvl" type="button" data-lvl="${k}" style="--c:${LEVEL_HUES[k % LEVEL_HUES.length]}" aria-pressed="${k === lv}" aria-label="Level B${k + 1}, ${n} of ${PER_LEVEL} parked"><b>B${k + 1}</b><span>${n}/${PER_LEVEL}</span></button>`;
   }).join('');
   $('levelSub').textContent = 'Level B' + (lv + 1) + ' · ' + BAYS.length + ' bays';
   BAYS.forEach((no,i) => {
@@ -1196,6 +1325,7 @@ function renderSpec(){
   const spec = $('spec');
   if (!c || state.draft) { spec.hidden = true; return; }
   spec.hidden = false;
+  spec.dataset.bay = BAYS[state.cur];
   const paintName = (PAINTS.find(p => p[1].toLowerCase() === okColor(c.paint).toLowerCase()) || ['Custom'])[0];
   const bodyName = (BODIES.find(b => b[0] === c.body) || ['', '—'])[1];
   const finName = (FINISHES.find(f => f[0] === c.finish) || ['', 'Gloss'])[1];

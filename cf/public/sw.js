@@ -1,10 +1,10 @@
 // Garage B1 service worker: always uses the network (the garage is live data);
 // it only steps in to show a friendly page when the phone is offline.
 const OFFLINE = `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Garage B1</title>
-<body style="margin:0;height:100vh;display:grid;place-items:center;background:#06080A;color:#ECEEF0;font:16px system-ui,sans-serif;text-align:center">
-<div><div style="display:inline-grid;place-items:center;width:64px;height:64px;background:#F5C400;color:#121212;font:700 40px Impact,sans-serif">G</div>
-<p style="margin:18px 0 6px;font-weight:700;letter-spacing:.08em">NO SIGNAL DOWN HERE</p><p style="margin:0;color:#A7AEB6">You're offline. The garage will load when you're back online.</p>
-<p><button onclick="location.reload()" style="margin-top:10px;padding:12px 22px;background:#F5C400;color:#121212;border:0;font-weight:700;letter-spacing:.1em">TRY AGAIN</button></p></div>`;
+<body style="margin:0;height:100vh;display:grid;place-items:center;background:#2E3134;color:#fff;font:16px system-ui,sans-serif;text-align:center">
+<div><div style="display:inline-grid;place-items:center;width:64px;height:64px;border-radius:8px;background:#1D4FA8;color:#fff;font:900 40px system-ui,sans-serif">P</div>
+<p style="margin:18px 0 6px;font-weight:700;letter-spacing:.04em;font-size:20px">No signal down here</p><p style="margin:0;color:#D6D8DA">You're offline. The garage will load when you're back online.</p>
+<p><button onclick="location.reload()" style="margin-top:10px;padding:12px 24px;border-radius:6px;background:#fff;color:#111;border:0;font-weight:800">Try again</button></p></div>`;
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch", (e) => {
