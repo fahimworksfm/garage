@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Garage B1</title>
 <meta name="description" content="A shared underground garage. Pick a bay, tune your car, park it for the crew to see.">
-<meta name="theme-color" content="#06080A">
+<meta name="theme-color" content="#140F33">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
-<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=2">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png?v=2">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Garage">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Saira+Semi+Condensed:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap">
 <style>
 /* Layout: one full-screen garage stage; HUD pinned to the corners, bay selector along the bottom, tuning drawer from the right. */
 :root{
@@ -35,7 +35,7 @@ button,input,select{font:inherit;color:inherit}
 .stage{position:absolute;inset:0;overflow:hidden;background:#000}
 .bg{position:absolute;inset:-2%;width:104%;height:104%;object-fit:cover;object-position:50% 46%;opacity:0;transform:scale(1.04);transition:opacity .7s ease,transform 1.4s cubic-bezier(.2,.8,.2,1)}
 .bg.on{opacity:1;transform:scale(1)}
-.stage.has3d .bg{display:none}
+.app.g3d .bg{display:none}
 .bg.b2{filter:sepia(.35) saturate(1.5) hue-rotate(-8deg) brightness(.92)}
 .bg.b3{filter:sepia(.55) hue-rotate(168deg) saturate(2.3) brightness(.86)}
 .bg.b4{filter:sepia(.6) hue-rotate(-38deg) saturate(2.6) brightness(.78)}
@@ -54,6 +54,7 @@ button,input,select{font:inherit;color:inherit}
 @keyframes flick{0%,100%{opacity:0}61%{opacity:1}61.6%{opacity:0}62.2%{opacity:.8}63%{opacity:0}}
 
 .gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+.gl canvas{width:100%;height:100%;display:block}
 .gl:active{cursor:grabbing}
 .carwrap{position:absolute;left:50%;bottom:11%;width:min(54vw,780px,92vh);margin-left:calc(min(54vw,780px,92vh) / -2);pointer-events:none}
 .carwrap>.mover{transform-origin:50% 100%}
@@ -228,9 +229,109 @@ button,input,select{font:inherit;color:inherit}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .banner{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 76px);transform:translateX(-50%);max-width:calc(100% - 32px);padding:8px 14px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);font-size:13px;color:var(--ink-dim);text-align:center}
 
+/* ===== Arcade skin: deep indigo, candy accents, chunky rounded buttons that press down ===== */
+:root{
+  --void:#140F33; --panel:rgba(36,28,92,.9); --panel-solid:#241C5C; --line:rgba(217,211,255,.16); --line-strong:rgba(217,211,255,.34);
+  --ink:#FFFFFF; --ink-dim:#D9D3FF; --hazard:#FFD23F; --hazard-ink:#2A1C00; --danger:#FF6B6B; --ok:#7CF07C;
+  --lime:#B8F03C; --lime-ink:#13240A; --pink:#FF6FB1; --pink-ink:#3A0020; --edge:#120E33; --tile:#2E2575; --tile-hi:#3F3592;
+  --f-display:"Lilita One","Arial Rounded MT Bold",Impact,sans-serif; --f-ui:"Nunito","Arial Rounded MT Bold",system-ui,sans-serif;
+}
+body{font-weight:700;font-synthesis:none}
+.stage{background:radial-gradient(80% 60% at 50% 45%,#3A2E8C 0%,#241C5C 55%,#140F33 100%)}
+.flicker{display:none}
+.shade{background:linear-gradient(180deg,rgba(20,15,51,.55) 0%,transparent 16%,transparent 64%,rgba(20,15,51,.85) 100%)}
+.lvl,.brand .mark,.spec,.avatar,.mcard,.btn,.mini-av,.bay,.chip,.nav,.seg button,.in,.photodrop,.x,.mtile,.paint,.peeps li button,.toast,.banner,.watch,.specphoto,.confirm,.photodrop img,.photodrop .ico,.notelist li{clip-path:none;border-radius:16px}
+/* buttons */
+.btn{border-radius:16px;font-weight:900;letter-spacing:.02em;text-transform:none;box-shadow:0 4px 0 var(--sh,#B88A00);transition:transform .08s,box-shadow .08s,filter .15s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--sh,#B88A00)}
+.btn.ghost{--bg:#4A3FA8;--fg:#fff;--sh:var(--edge)}
+.btn.danger{--bg:#FF5C5C;--fg:#330000;--sh:#A12A2A}
+.btn.big{font-family:var(--f-display);font-weight:400;font-size:22px;border-radius:20px;box-shadow:0 6px 0 var(--sh,#B88A00)}
+/* HUD */
+.brand .mark{border-radius:12px;font-size:28px;padding-top:0;box-shadow:0 4px 0 #B88A00}
+.brand .name{font-size:28px;line-height:1;letter-spacing:.02em;text-shadow:0 3px 0 var(--edge)}
+.brand .sub{letter-spacing:.14em;font-weight:800}
+.chip{background:var(--tile);backdrop-filter:none;box-shadow:0 4px 0 var(--edge);border-radius:20px;font-weight:800;letter-spacing:.04em;text-transform:none}
+.chipbtn:hover{background:var(--tile-hi)}
+.chipbtn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
+.chipbtn[aria-pressed="true"]{background:var(--lime);color:var(--lime-ink);box-shadow:0 4px 0 #4E7A0E}
+.dot{box-shadow:none}
+.bayno{line-height:1}
+.bayno .lbl{display:block;width:fit-content;padding:4px 12px;border-radius:14px;background:var(--edge);font-weight:900;letter-spacing:.14em;color:var(--hazard)}
+.bayno .n{font-size:clamp(72px,10vw,128px);text-shadow:0 6px 0 var(--edge)}
+.watch{background:var(--edge);border-radius:12px;font-weight:800;letter-spacing:.02em;text-shadow:none}
+/* spec card */
+.spec{background:var(--tile);backdrop-filter:none;border-radius:22px;box-shadow:0 6px 0 var(--edge)}
+.spec .make{font-weight:800;letter-spacing:.06em}
+.spec .model{font-size:40px;line-height:1.02;letter-spacing:0}
+.spec dt{letter-spacing:.04em;font-weight:800}
+.spec dd{font-weight:900}
+.swatch{border-radius:50%}
+.driver{border-top:2px dashed rgba(217,211,255,.25)}
+.avatar,.mini-av{border-radius:50%;background:var(--pink);color:var(--pink-ink);padding-top:0;box-shadow:0 3px 0 #A33270}
+.specphoto{background:var(--tile-hi);border-radius:16px}
+.specphoto span{border-radius:10px;background:var(--edge)}
+.confirm{background:rgba(255,92,92,.16);box-shadow:inset 0 0 0 2px rgba(255,92,92,.5)}
+/* level tabs + bay strip */
+.lvl{background:var(--tile);backdrop-filter:none;border-radius:14px;box-shadow:0 4px 0 var(--edge);transition:transform .08s,box-shadow .08s}
+.lvl:active{transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
+.lvl b{font-weight:400;padding-top:0;font-size:22px}
+.lvl span{font-weight:800;letter-spacing:.02em}
+.lvl[aria-pressed="true"]{background:var(--hazard);box-shadow:0 4px 0 #B88A00}
+.lvl[aria-pressed="true"] b,.lvl[aria-pressed="true"] span{color:var(--hazard-ink)}
+.nav{background:var(--tile);border-radius:18px;box-shadow:0 5px 0 var(--edge)}
+.nav:hover{background:var(--tile-hi)}
+.bays{padding-top:8px;padding-bottom:6px}
+.bay{background:var(--tile);backdrop-filter:none;border-radius:18px;box-shadow:0 5px 0 var(--edge);transition:transform .12s,box-shadow .12s}
+.bay:not(.full){background:#241C5C;box-shadow:inset 0 0 0 3px transparent;outline:3px dashed #5A4FB8;outline-offset:-3px}
+.bay:hover{background:var(--tile-hi)}
+.bay .no{font-weight:400;font-size:28px;line-height:1}
+.bay .st{font-weight:900;letter-spacing:.02em;text-transform:none}
+.bay .pip{border-radius:50%;transform:none;box-shadow:inset 0 0 0 2px var(--ink-dim)}
+.bay.full .pip{box-shadow:0 0 0 2px var(--edge)}
+.bay[aria-current="true"]{background:var(--pink);color:var(--pink-ink);outline:0;box-shadow:0 5px 0 #A33270;transform:translateY(-6px)}
+.bay[aria-current="true"] .st{color:var(--pink-ink)}
+.bay[aria-current="true"] .pip{box-shadow:inset 0 0 0 2px var(--pink-ink)}
+.hint{letter-spacing:.04em;text-transform:none;font-weight:800}
+.empty .tag{font-size:34px;letter-spacing:.01em;text-shadow:0 5px 0 var(--edge)}
+.empty p{text-shadow:0 2px 0 var(--edge)}
+/* drawer, forms, modals */
+.modal,.gate{background:rgba(20,15,51,.72)}
+.mcard{background:var(--panel-solid);border-radius:24px;box-shadow:0 8px 0 var(--edge),inset 0 0 0 2px rgba(217,211,255,.14)}
+.mcard h2,.drawer h2{font-weight:400;letter-spacing:.01em;line-height:1}
+.mcard h2{font-size:34px}
+.drawer{background:var(--panel-solid);border-radius:24px 0 0 24px;box-shadow:-10px 0 0 var(--edge)}
+.drawer header{border-bottom:2px dashed rgba(217,211,255,.2)}
+.drawer header p{letter-spacing:.04em;text-transform:none;font-weight:800}
+.drawer footer{border-top:2px dashed rgba(217,211,255,.2)}
+.x{border-radius:50%;background:var(--tile);box-shadow:0 3px 0 var(--edge)}
+.grp>.lab,.adminflag{letter-spacing:.1em;font-weight:900}
+.field{letter-spacing:.02em;font-weight:800}
+.in{border-radius:14px;background:var(--edge);box-shadow:inset 0 0 0 2px rgba(217,211,255,.18);font-weight:700}
+.in::placeholder{color:#8C84C8}
+.seg button{border-radius:14px;background:var(--tile);box-shadow:0 4px 0 var(--edge);font-weight:900;letter-spacing:.02em;text-transform:none}
+.seg button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
+.seg button[aria-pressed="true"]{background:var(--lime);color:var(--lime-ink);box-shadow:0 4px 0 #4E7A0E}
+.paint{border-radius:50%;box-shadow:0 3px 0 var(--edge),inset 0 0 0 2px rgba(255,255,255,.25)}
+.paint[aria-pressed="true"]::after{inset:-6px;border-radius:50%;box-shadow:0 0 0 3px var(--lime)}
+.photodrop{background:var(--edge);box-shadow:none;outline:3px dashed #5A4FB8;outline-offset:-3px}
+.photodrop:hover{background:#1B1542}
+.photodrop .ico{background:rgba(255,210,63,.16)}
+.mtile{border-radius:12px;background:var(--tile);box-shadow:0 3px 0 var(--edge)}
+.mtile.full{box-shadow:inset 0 -5px 0 var(--paint,#fff),0 3px 0 var(--edge)}
+.mtile.cur{background:var(--pink);color:var(--pink-ink);box-shadow:0 3px 0 #A33270}
+.mtile.cur span{color:var(--pink-ink)}
+.mtile b,.maprow .lv{font-weight:400}
+.peeps li button{border-radius:14px;background:var(--tile);box-shadow:0 3px 0 var(--edge)}
+.notelist li{border-radius:14px;background:#FFF3A8;color:#2A1C00;box-shadow:0 4px 0 #B88A00}
+.toast{border-radius:18px;font-weight:900;box-shadow:0 5px 0 #B88A00}
+.banner{border-radius:16px;background:var(--tile);box-shadow:0 4px 0 var(--edge)}
+.spin{border-top-color:var(--lime)}
+:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+
 @media (max-width:760px){
   .bayno{top:calc(env(safe-area-inset-top,0px) + 84px)}
-  .bayno .n{font-size:84px}
+  .bayno .n{font-size:72px}
   .spec{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 162px);right:max(12px,env(safe-area-inset-right,0px));left:max(12px,env(safe-area-inset-left,0px));width:auto;padding:12px 14px;gap:8px}
   .spec .model{font-size:30px;padding-right:86px}
   .spec .make{padding-right:86px}
@@ -243,7 +344,7 @@ button,input,select{font:inherit;color:inherit}
   .spec .acts .btn{min-height:44px;padding:0 10px;font-size:12px;letter-spacing:.08em}
   .confirm{padding:10px;font-size:13px}
   .carwrap{width:112vw;margin-left:-56vw;bottom:41%}
-  .empty{bottom:20%}
+  .empty{bottom:calc(env(safe-area-inset-bottom,0px) + 196px)}
   .hint{display:none}
   .nav{display:none}
   .bays{grid-template-columns:repeat(6,96px)}
@@ -265,7 +366,7 @@ button,input,select{font:inherit;color:inherit}
   .chips{flex-wrap:nowrap}
   .toast{top:calc(env(safe-area-inset-top,0px) + 64px)}
   .seg{grid-template-columns:repeat(auto-fit,minmax(58px,1fr))}
-  .drawer{width:100%;top:auto;height:60%;height:60dvh;transform:translateY(104%);border-top:1px solid var(--line-strong);box-shadow:0 -24px 50px rgba(0,0,0,.55)}
+  .drawer{width:100%;top:auto;height:60%;height:60dvh;transform:translateY(104%);border-top:0;border-radius:24px 24px 0 0;box-shadow:0 -8px 0 var(--edge)}
   .drawer.open{transform:none}
   .drawer header{padding:14px max(16px,env(safe-area-inset-right,0px)) 10px 18px}
   .drawer h2{font-size:30px}
@@ -274,6 +375,7 @@ button,input,select{font:inherit;color:inherit}
   .drawer footer{padding:10px max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 10px) 18px}
   .stage{transition:transform .45s cubic-bezier(.2,.8,.2,1)}
   .app.tuning .stage{transform:translateY(-24%)}
+  .app.g3d.tuning .stage{transform:translateY(-9%)}
   .app.tuning .bayno,.app.tuning .dock{visibility:hidden}
 }
 /* phones held sideways: short screens */
@@ -318,36 +420,36 @@ button,input,select{font:inherit;color:inherit}
 <body>
 <div class="app" id="app">
   <div class="stage" id="stage">
-    <img class="bg" alt="" src="bays/bay01.jpg" data-bay="01">
-    <img class="bg" alt="" src="bays/bay02.jpg" data-bay="02">
-    <img class="bg" alt="" src="bays/bay03.jpg" data-bay="03">
-    <img class="bg" alt="" src="bays/bay04.jpg" data-bay="04">
-    <img class="bg" alt="" src="bays/bay05.jpg" data-bay="05">
-    <img class="bg" alt="" src="bays/bay06.jpg" data-bay="06">
-    <img class="bg b2" alt="" src="bays/bay07.jpg" data-bay="07" loading="lazy">
-    <img class="bg b2" alt="" src="bays/bay08.jpg" data-bay="08" loading="lazy">
-    <img class="bg b2" alt="" src="bays/bay09.jpg" data-bay="09" loading="lazy">
-    <img class="bg b2" alt="" src="bays/bay10.jpg" data-bay="10" loading="lazy">
-    <img class="bg b2" alt="" src="bays/bay11.jpg" data-bay="11" loading="lazy">
-    <img class="bg b2" alt="" src="bays/bay12.jpg" data-bay="12" loading="lazy">
-    <img class="bg b3" alt="" src="bays/bay13.jpg" data-bay="13" loading="lazy">
-    <img class="bg b3" alt="" src="bays/bay14.jpg" data-bay="14" loading="lazy">
-    <img class="bg b3" alt="" src="bays/bay15.jpg" data-bay="15" loading="lazy">
-    <img class="bg b3" alt="" src="bays/bay16.jpg" data-bay="16" loading="lazy">
-    <img class="bg b3" alt="" src="bays/bay17.jpg" data-bay="17" loading="lazy">
-    <img class="bg b3" alt="" src="bays/bay18.jpg" data-bay="18" loading="lazy">
-    <img class="bg b4" alt="" src="bays/bay19.jpg" data-bay="19" loading="lazy">
-    <img class="bg b4" alt="" src="bays/bay20.jpg" data-bay="20" loading="lazy">
-    <img class="bg b4" alt="" src="bays/bay21.jpg" data-bay="21" loading="lazy">
-    <img class="bg b4" alt="" src="bays/bay22.jpg" data-bay="22" loading="lazy">
-    <img class="bg b4" alt="" src="bays/bay23.jpg" data-bay="23" loading="lazy">
-    <img class="bg b4" alt="" src="bays/bay24.jpg" data-bay="24" loading="lazy">
-    <img class="bg b5" alt="" src="bays/bay25.jpg" data-bay="25" loading="lazy">
-    <img class="bg b5" alt="" src="bays/bay26.jpg" data-bay="26" loading="lazy">
-    <img class="bg b5" alt="" src="bays/bay27.jpg" data-bay="27" loading="lazy">
-    <img class="bg b5" alt="" src="bays/bay28.jpg" data-bay="28" loading="lazy">
-    <img class="bg b5" alt="" src="bays/bay29.jpg" data-bay="29" loading="lazy">
-    <img class="bg b5" alt="" src="bays/bay30.jpg" data-bay="30" loading="lazy">
+    <img class="bg" alt="" data-src="bays/bay01.jpg" data-bay="01">
+    <img class="bg" alt="" data-src="bays/bay02.jpg" data-bay="02">
+    <img class="bg" alt="" data-src="bays/bay03.jpg" data-bay="03">
+    <img class="bg" alt="" data-src="bays/bay04.jpg" data-bay="04">
+    <img class="bg" alt="" data-src="bays/bay05.jpg" data-bay="05">
+    <img class="bg" alt="" data-src="bays/bay06.jpg" data-bay="06">
+    <img class="bg b2" alt="" data-src="bays/bay07.jpg" data-bay="07" loading="lazy">
+    <img class="bg b2" alt="" data-src="bays/bay08.jpg" data-bay="08" loading="lazy">
+    <img class="bg b2" alt="" data-src="bays/bay09.jpg" data-bay="09" loading="lazy">
+    <img class="bg b2" alt="" data-src="bays/bay10.jpg" data-bay="10" loading="lazy">
+    <img class="bg b2" alt="" data-src="bays/bay11.jpg" data-bay="11" loading="lazy">
+    <img class="bg b2" alt="" data-src="bays/bay12.jpg" data-bay="12" loading="lazy">
+    <img class="bg b3" alt="" data-src="bays/bay13.jpg" data-bay="13" loading="lazy">
+    <img class="bg b3" alt="" data-src="bays/bay14.jpg" data-bay="14" loading="lazy">
+    <img class="bg b3" alt="" data-src="bays/bay15.jpg" data-bay="15" loading="lazy">
+    <img class="bg b3" alt="" data-src="bays/bay16.jpg" data-bay="16" loading="lazy">
+    <img class="bg b3" alt="" data-src="bays/bay17.jpg" data-bay="17" loading="lazy">
+    <img class="bg b3" alt="" data-src="bays/bay18.jpg" data-bay="18" loading="lazy">
+    <img class="bg b4" alt="" data-src="bays/bay19.jpg" data-bay="19" loading="lazy">
+    <img class="bg b4" alt="" data-src="bays/bay20.jpg" data-bay="20" loading="lazy">
+    <img class="bg b4" alt="" data-src="bays/bay21.jpg" data-bay="21" loading="lazy">
+    <img class="bg b4" alt="" data-src="bays/bay22.jpg" data-bay="22" loading="lazy">
+    <img class="bg b4" alt="" data-src="bays/bay23.jpg" data-bay="23" loading="lazy">
+    <img class="bg b4" alt="" data-src="bays/bay24.jpg" data-bay="24" loading="lazy">
+    <img class="bg b5" alt="" data-src="bays/bay25.jpg" data-bay="25" loading="lazy">
+    <img class="bg b5" alt="" data-src="bays/bay26.jpg" data-bay="26" loading="lazy">
+    <img class="bg b5" alt="" data-src="bays/bay27.jpg" data-bay="27" loading="lazy">
+    <img class="bg b5" alt="" data-src="bays/bay28.jpg" data-bay="28" loading="lazy">
+    <img class="bg b5" alt="" data-src="bays/bay29.jpg" data-bay="29" loading="lazy">
+    <img class="bg b5" alt="" data-src="bays/bay30.jpg" data-bay="30" loading="lazy">
     <div class="flicker"></div>
     <div class="carwrap" id="carwrap" role="img" aria-label=""></div>
     <div class="shade"></div>
@@ -525,10 +627,10 @@ button,input,select{font:inherit;color:inherit}
   <div class="toast" id="toast" role="status"></div>
 </div>
 
+<script src="vendor/three.bundle.js?v=r187"></script>
 </body>
 </html>
-<script type="module">
-import * as THREE from './vendor/three-garage.js';
+<script>
 (() => {
 const BAYS = Array.from({ length: 30 }, (_, i) => String(i + 1).padStart(2, '0'));
 const PER_LEVEL = 6;
@@ -641,60 +743,92 @@ function carSVG(car, uid) {
     : `<path d="M${cx-66} ${hlY+4} L${cx+66} ${hlY+4} L${cx+56} ${hlY+30} L${cx-56} ${hlY+30} Z" fill="#07090C"/><path d="M${cx-58} ${hlY+13} H${cx+58} M${cx-54} ${hlY+22} H${cx+54}" stroke="#8A939C" stroke-opacity=".35" stroke-width="2"/>`}
   <!-- lower intake + plate -->
   <path d="M${L+70} ${b.base-26} L${R-70} ${b.base-26} L${R-90} ${b.base-6} L${L+90} ${b.base-6} Z" fill="#07090C" opacity=".85"/>
-  ${plate?`<rect x="${cx-48}" y="${b.base-46}" width="96" height="24" rx="3" fill="#F2F2EC" stroke="#1A1A1A" stroke-width="1.5"/><text x="${cx}" y="${b.base-28.5}" text-anchor="middle" font-family="Saira Semi Condensed, Arial Narrow, sans-serif" font-weight="700" font-size="16" letter-spacing="1.5" fill="#111">${plate}</text>`:''}
+  ${plate?`<rect x="${cx-48}" y="${b.base-46}" width="96" height="24" rx="3" fill="#F2F2EC" stroke="#1A1A1A" stroke-width="1.5"/><text x="${cx}" y="${b.base-28.5}" text-anchor="middle" font-family="Nunito, Arial Rounded MT Bold, sans-serif" font-weight="700" font-size="16" letter-spacing="1.5" fill="#111">${plate}</text>`:''}
   <!-- fog lights -->
   <rect x="${L+40}" y="${b.base-24}" width="30" height="6" rx="3" fill="#E9F3FF" opacity=".85"/>
   <rect x="${R-70}" y="${b.base-24}" width="30" height="6" rx="3" fill="#E9F3FF" opacity=".85"/>
 </svg>`;
 }
 
-/* ---------- 3D garage car (three.js r187: WebGPU, or WebGL2 where WebGPU is missing) ---------- */
-let Car3D = (() => {
-  const T = THREE;
-  let renderer;
-  /* WebGL2 is used when asked (?gl=1) or when WebGPU already failed on this device */
+const T_SUPPORTED = () => { try { return !!navigator.gpu || !!document.createElement('canvas').getContext('webgl2'); } catch (e) { return false; } };
+/* ---------- 3D garage (three.js r187: WebGPU where the phone has it, WebGL 2 otherwise) ---------- */
+const Car3D = (() => {
+  if (!window.THREE || !T_SUPPORTED()) return null;
+  const T = window.THREE;
+  // WebGPU first; if it fails on this phone we switch to WebGL 2 and remember that for next time.
   const GL_KEY = 'garage.gl';
-  let glSaved = false; try { glSaved = localStorage.getItem(GL_KEY) === '1'; } catch (e) {}
-  const preferGL = /[?&]gl=1\b/.test(location.search) || glSaved;
-  /* WebGPU broke on this device: remember that and reload on WebGL2. False if it can't be remembered (no reload loop). */
-  const toGL = () => {
-    if (preferGL) return false;
-    try { localStorage.setItem(GL_KEY, '1'); if (localStorage.getItem(GL_KEY) !== '1') return false; } catch (e) { return false; }
-    location.reload(); return true;
-  };
-  try { renderer = new T.WebGPURenderer({ antialias: true, alpha: true, powerPreference: 'high-performance', forceWebGL: preferGL }); }
-  catch (e) { return null; }
-  renderer.onDeviceLost = (info) => { console.warn('WebGPU device lost', info); toGL(); };
-  const canvas = renderer.domElement;
+  let preferGL = false;
+  try { preferGL = localStorage.getItem(GL_KEY) === 'webgl' || /[?&]gl=webgl\b/.test(location.search); } catch (e) {}
+  const canvas = document.createElement('div');            // holds the drawing surface; survives a renderer swap
   canvas.className = 'gl';
   const coarse = matchMedia('(pointer: coarse)').matches;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : 2));
-  renderer.toneMapping = T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = T.PCFShadowMap; // the WebGPU renderer has no PCFSoft; shadow.radius softens it
+  let renderer = null, ready = false, failed = false, switching = false;
+  function makeRenderer(forceWebGL) {
+    const r = new T.WebGPURenderer({ antialias: true, alpha: true, powerPreference: 'high-performance', forceWebGL });
+    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : 2));
+    r.toneMapping = T.ACESFilmicToneMapping;
+    r.toneMappingExposure = 1.0;
+    r.shadowMap.enabled = true;
+    r.shadowMap.type = T.PCFShadowMap;
+    return r;
+  }
+  try { renderer = makeRenderer(preferGL); } catch (e) { return null; }
+  canvas.appendChild(renderer.domElement);
+  function useWebGL(why) {
+    if (switching || !renderer || !(renderer.backend && renderer.backend.isWebGPUBackend)) return;
+    switching = true; ready = false;
+    try { localStorage.setItem(GL_KEY, 'webgl'); } catch (e) {}
+    console.warn('garage: WebGPU failed (' + why + '), switching to WebGL 2');
+    const old = renderer;
+    try { renderer = makeRenderer(true); } catch (e) { fail(); return; }
+    canvas.replaceChildren(renderer.domElement);
+    resize();
+    renderer.init().then(() => { ready = true; envDirty = true; switching = false; canvas.dataset.backend = 'webgl2'; try { old.dispose(); } catch (e) {} }).catch(fail);
+  }
+  function fail() { failed = true; canvas.remove(); loadBayPhotos(); state.lastDrawn = ''; renderStage(false); }
+  const gpuTrouble = (msg) => /GPU|WebGPU|popErrorScope|createBuffer|device (was )?lost/i.test(String(msg || ''));
+  addEventListener('error', e => { if (gpuTrouble(e.message)) useWebGL('error'); });
+  addEventListener('unhandledrejection', e => { if (gpuTrouble(e.reason && (e.reason.message || e.reason))) useWebGL('rejection'); });
 
   const scene = new T.Scene();
-  const camera = new T.PerspectiveCamera(26, 1, 0.1, 100);
+  scene.background = new T.Color(0x140f33);           // indigo beyond the open end of a row
+  const camera = new T.PerspectiveCamera(30, 1, 0.1, 80);
 
-  /* reflections: a dim garage box with fluorescent strips */
-  const pm = new T.PMREMGenerator(renderer);
-  const env = new T.Scene();
-  env.add(new T.Mesh(new T.BoxGeometry(24, 8, 24), new T.MeshBasicMaterial({ color: 0x262b30, side: T.BackSide })));
-  const strip = new T.MeshBasicMaterial({ color: new T.Color(2.6, 2.6, 2.6) }); // HDR: brighter than white, for crisp highlights
-  [-6, -2, 2, 6].forEach(z => { const m = new T.Mesh(new T.PlaneGeometry(9, 0.35), strip); m.rotation.x = Math.PI / 2; m.position.set(0, 3.9, z); env.add(m); });
-  const side = new T.MeshBasicMaterial({ color: new T.Color(0.62, 0.68, 0.75) });
-  [-1, 1].forEach(s => { const m = new T.Mesh(new T.PlaneGeometry(16, 2.4), side); m.position.set(0, 1.6, s * 11.9); m.rotation.y = s > 0 ? Math.PI : 0; env.add(m); });
+  /* the garage: bays built in Blender with baked lighting (models/garage.glb); see cf/blender/build_garage.py */
+  const BAY_W = 6, BACK = -3.4;
+  const GARAGE_SHADE = 0.85;   // the baked garage, dimmed so it reads deep indigo and the cars stand out
+  const LEVEL_COLORS = ['#3FA9FF', '#B8F03C', '#FF8A1F', '#FF6FB1', '#FFD23F'];
+  const garage = new T.Group(); scene.add(garage);
+  let parts = null, level = -1, bayX = 0, camX = 0, levelBuilt = '', neighbourSig = '';
 
-  /* light strengths are in physical units now: the old values times pi look the same */
-  scene.add(new T.HemisphereLight(0xcfe3ff, 0x1a1c20, 0.55 * Math.PI));
-  const key = new T.DirectionalLight(0xffffff, 1.5 * Math.PI);
-  key.position.set(1.5, 7, 4.5); key.castShadow = true;
-  key.shadow.mapSize.set(coarse ? 512 : 1024, coarse ? 512 : 1024); key.shadow.radius = 6;
+  /* reflections: a cube map of the garage (a plain stand-in until the model has loaded) */
+  const cubeRT = new T.CubeRenderTarget(coarse ? 128 : 256);
+  const cubeCam = new T.CubeCamera(0.1, 60, cubeRT);
+  scene.environment = cubeRT.texture;
+  const standIn = new T.Group();
+  standIn.add(new T.Mesh(new T.BoxGeometry(24, 8, 24), new T.MeshBasicMaterial({ color: 0x3a2f7a, side: T.BackSide })));
+  [-6, -2, 2, 6].forEach(z => { const m = new T.Mesh(new T.PlaneGeometry(9, 0.35), new T.MeshBasicMaterial({ color: 0xffffff })); m.rotation.x = Math.PI / 2; m.position.set(0, 3.9, z); standIn.add(m); });
+  let envDirty = true;
+  function updateEnv() {
+    const hidden = [];
+    scene.children.forEach(o => { if (o !== garage && o.visible && !o.isLight) { hidden.push(o); o.visible = false; } });
+    const extra = parts ? null : standIn;
+    if (extra) scene.add(extra);
+    cubeCam.position.set(bayX, 1.0, 0);
+    cubeCam.update(renderer, scene);
+    if (extra) scene.remove(extra);
+    hidden.forEach(o => { o.visible = true; });
+    envDirty = false;
+  }
+
+  scene.add(new T.HemisphereLight(0xe6e0ff, 0x2a1f6b, 1.5));
+  const key = new T.DirectionalLight(0xffffff, 3.2);
+  key.castShadow = true;
+  key.shadow.mapSize.set(coarse ? 512 : 1024, coarse ? 512 : 1024);
   Object.assign(key.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 20 });
-  scene.add(key);
-  const floor = new T.Mesh(new T.PlaneGeometry(30, 30), new T.ShadowMaterial({ opacity: 0.55 }));
-  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+  scene.add(key); scene.add(key.target);
+  const shadowFloor = new T.Mesh(new T.PlaneGeometry(10, 10), new T.ShadowMaterial({ opacity: 0.5 }));
+  shadowFloor.rotation.x = -Math.PI / 2; shadowFloor.position.y = 0.004; shadowFloor.receiveShadow = true; scene.add(shadowFloor);
 
   const radTex = (inner, outer) => {
     const c = document.createElement('canvas'); c.width = c.height = 128;
@@ -709,7 +843,7 @@ let Car3D = (() => {
     const c = document.createElement('canvas'); c.width = 256; c.height = 64;
     const g = c.getContext('2d'); g.fillStyle = '#F2F2EC'; g.fillRect(0, 0, 256, 64);
     g.strokeStyle = '#1a1a1a'; g.lineWidth = 4; g.strokeRect(2, 2, 252, 60);
-    g.fillStyle = '#111'; g.font = '700 40px "Saira Semi Condensed", "Arial Narrow", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#111'; g.font = '900 40px Nunito, "Arial Rounded MT Bold", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText(txt, 128, 35);
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t;
   };
@@ -756,28 +890,49 @@ let Car3D = (() => {
   };
 
   const root = new T.Group(); scene.add(root);
-  let car = null, carData = null, glowLight = null, wheels = [], headMat = null, watched = false;
-  const disposeGroup = (g) => g.userData.scan ? null : g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (m.map) m.map.dispose(); m.dispose(); }); } });
+  let gltfLoader = null;
+  if (T.GLTFLoader) {
+    gltfLoader = new T.GLTFLoader();
+    if (T.DRACOLoader) { const dl = new T.DRACOLoader(); dl.setDecoderPath('vendor/draco/'); gltfLoader.setDRACOLoader(dl); }
+  }
+  const FACE = -Math.PI / 2;
+  const neighbours = new T.Group(); scene.add(neighbours);
+  let car = null, carData = null, wheels = [], headMat = null, watched = false;
+  const disposeGroup = (g) => g.userData.scan ? null : g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (m === inkMat) return; if (m.map) m.map.dispose(); m.dispose(); }); } });
 
-  function build(d) {
+  /* cartoon ink outline: a slightly bigger copy, drawn from the inside, in deep indigo */
+  const inkMat = new T.MeshBasicMaterial({ color: 0x120e33, side: T.BackSide, toneMapped: false });
+  const ink = (mesh, margin = 0.035) => {
+    const geo = mesh.geometry.clone(); geo.computeBoundingBox();
+    const c = geo.boundingBox.getCenter(new T.Vector3()), sz = geo.boundingBox.getSize(new T.Vector3());
+    geo.translate(-c.x, -c.y, -c.z);
+    geo.scale(1 + 2 * margin / Math.max(sz.x, 0.01), 1 + 2 * margin / Math.max(sz.y, 0.01), 1 + 2 * margin / Math.max(sz.z, 0.01));
+    geo.translate(c.x, c.y, c.z);
+    const o = new T.Mesh(geo, inkMat); o.position.copy(mesh.position); o.rotation.copy(mesh.rotation); o.userData.ink = true;
+    mesh.parent.add(o); return o;
+  };
+
+  function build(d, lite) {
     const p = SPECS[d.body] || SPECS.sedan;
     const g = new T.Group();
     const fin = d.finish || 'gloss';
-    const paint = new T.MeshPhysicalMaterial({
+    const paintOpts = {
       color: new T.Color(d.paint || '#3E454D'),
-      metalness: fin === 'metal' ? 0.65 : 0.12, roughness: fin === 'matte' ? 0.62 : fin === 'metal' ? 0.3 : 0.2,
-      clearcoat: fin === 'matte' ? 0 : 1, clearcoatRoughness: 0.06, envMapIntensity: 1.25
-    });
-    const glass = new T.MeshPhysicalMaterial({ color: 0x24303c, metalness: 0.9, roughness: 0.06, envMapIntensity: 1.6 });
+      metalness: fin === 'metal' ? 0.65 : 0.12, roughness: fin === 'matte' ? 0.62 : fin === 'metal' ? 0.3 : 0.2, envMapIntensity: 1.25
+    };
+    // the car you are looking at gets clear-coat paint; the neighbours get a cheaper paint
+    const paint = lite ? new T.MeshStandardMaterial(paintOpts) : new T.MeshPhysicalMaterial(Object.assign(paintOpts, { clearcoat: fin === 'matte' ? 0 : 1, clearcoatRoughness: 0.06 }));
+    const glass = new T.MeshPhysicalMaterial({ color: 0x4fb8ec, metalness: 0.35, roughness: 0.08, envMapIntensity: 1.4 });
     const trim = new T.MeshStandardMaterial({ color: 0x0b0d10, roughness: 0.55, metalness: 0.2 });
     const tire = new T.MeshStandardMaterial({ color: 0x121314, roughness: 0.92 });
-    const rim = new T.MeshStandardMaterial({ color: 0xd0d5da, metalness: 1, roughness: 0.22, envMapIntensity: 1.4 });
+    const rim = new T.MeshStandardMaterial({ color: 0xffd23f, metalness: 0.3, roughness: 0.35, envMapIntensity: 1.2 });
     const head = new T.MeshStandardMaterial({ color: 0xffffff, emissive: 0xeaf4ff, emissiveIntensity: 2.6 });
-    headMat = head;
+    g.userData.head = head;
     const tail = new T.MeshStandardMaterial({ color: 0x400000, emissive: 0xff1a12, emissiveIntensity: 2.8 });
 
-    const body = new T.Mesh(extrude(bodyShape(p), p.W, 0.13), paint); body.castShadow = true; g.add(body);
+    const body = new T.Mesh(extrude(bodyShape(p), p.W, 0.13), paint); body.castShadow = !lite; g.add(body);
     const cab = new T.Mesh(extrude(cabinShape(p), p.W * 0.84, 0.12), glass); cab.castShadow = true; g.add(cab);
+    ink(body, 0.04); ink(cab, 0.035);
     const roofL = Math.max(0.4, p.cab[2] - p.cab[1] - 0.05);
     const roof = new T.Mesh(new T.BoxGeometry(roofL, 0.035, p.W * 0.84 - 0.34), paint); roof.position.set((p.cab[1] + p.cab[2]) / 2, p.roof + 0.075, 0); roof.castShadow = true; g.add(roof);
     if (p.bed) {
@@ -788,12 +943,12 @@ let Car3D = (() => {
     const hy = (p.hood + p.nose) / 2 + 0.02;
     [-1, 1].forEach(s => {
       const h = new T.Mesh(new T.BoxGeometry(0.1, 0.09, 0.5), head); h.position.set(p.front + 0.02, hy, s * (p.W / 2 - 0.38)); g.add(h);
-      const hs = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: 0xdcecff, transparent: true, opacity: 0.85, blending: T.AdditiveBlending, depthWrite: false }));
+      const hs = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: 0xdcecff, transparent: true, opacity: 0.45, blending: T.AdditiveBlending, depthWrite: false }));
       hs.scale.set(0.9, 0.45, 1); hs.position.set(p.front + 0.12, hy, s * (p.W / 2 - 0.38)); g.add(hs);
       const fog = new T.Mesh(new T.BoxGeometry(0.05, 0.04, 0.22), head); fog.position.set(p.front - 0.02, p.bot + 0.16, s * (p.W / 2 - 0.4)); g.add(fog);
     });
     const tl = new T.Mesh(new T.BoxGeometry(0.07, 0.07, p.W - 0.25), tail); tl.position.set(p.rear - 0.03, p.trunk - 0.14, 0); g.add(tl);
-    [-1, 1].forEach(s => { const ts = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: 0xff2a1a, transparent: true, opacity: 0.7, blending: T.AdditiveBlending, depthWrite: false })); ts.scale.set(0.8, 0.35, 1); ts.position.set(p.rear - 0.12, p.trunk - 0.14, s * (p.W / 2 - 0.3)); g.add(ts); });
+    [-1, 1].forEach(s => { const ts = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: 0xff2a1a, transparent: true, opacity: 0.55, blending: T.AdditiveBlending, depthWrite: false })); ts.scale.set(0.8, 0.35, 1); ts.position.set(p.rear - 0.12, p.trunk - 0.14, s * (p.W / 2 - 0.3)); g.add(ts); });
     const crease = new T.Mesh(new T.BoxGeometry(p.front - p.rear - 0.5, 0.012, p.W + 0.012), trim); crease.position.set((p.front + p.rear) / 2, p.bot + 0.3, 0); g.add(crease);
     const grille = new T.Mesh(new T.BoxGeometry(0.06, 0.16, p.W * 0.42), trim); grille.position.set(p.front + 0.03, p.nose + 0.02, 0); g.add(grille);
     const intake = new T.Mesh(new T.BoxGeometry(0.06, 0.09, p.W * 0.7), trim); intake.position.set(p.front - 0.02, p.bot + 0.06, 0); g.add(intake);
@@ -808,16 +963,16 @@ let Car3D = (() => {
       const rp = new T.Mesh(pg, fm.clone()); rp.material.map = plateTex(plate); rp.rotation.y = -Math.PI / 2; rp.position.set(p.rear - 0.06, p.bot + 0.34, 0); g.add(rp);
     }
     /* wheels */
-    wheels = [];
+    const ws = []; g.userData.wheels = ws;
     const tg = new T.CylinderGeometry(p.wr, p.wr, 0.27, 40); tg.rotateX(Math.PI / 2);
     const rg = new T.CylinderGeometry(p.wr * 0.66, p.wr * 0.66, 0.285, 28); rg.rotateX(Math.PI / 2);
     const sg = new T.BoxGeometry(p.wr * 1.2, 0.07, 0.29);
     [p.wf, p.wb].forEach(x => [-1, 1].forEach(s => {
       const w = new T.Group(); w.position.set(x, p.wr, s * (p.W / 2 - 0.13));
-      const t = new T.Mesh(tg, tire); t.castShadow = true; w.add(t);
+      const t = new T.Mesh(tg, tire); t.castShadow = true; w.add(t); ink(t, 0.03);
       w.add(new T.Mesh(rg, rim));
       for (let k = 0; k < 5; k++) { const sp = new T.Mesh(sg, trim); sp.rotation.z = k * Math.PI / 5; w.add(sp); }
-      g.add(w); wheels.push(w);
+      g.add(w); ws.push(w);
     }));
     /* contact shadow + underglow */
     const cs = new T.Mesh(new T.PlaneGeometry(p.front - p.rear + 0.9, p.W + 0.7), new T.MeshBasicMaterial({ map: contactTex, transparent: true, depthWrite: false }));
@@ -826,7 +981,7 @@ let Car3D = (() => {
     if (glowC) {
       const gl = new T.Mesh(new T.PlaneGeometry(p.front - p.rear + 2.2, p.W + 2.2), new T.MeshBasicMaterial({ map: glowTex, color: glowC, transparent: true, opacity: 0.9, blending: T.AdditiveBlending, depthWrite: false }));
       gl.rotation.x = -Math.PI / 2; gl.position.y = 0.01; g.add(gl);
-      const pl = new T.PointLight(glowC, 2.2 * Math.PI, 3.2, 1); pl.position.set(0, 0.15, 0); g.add(pl);
+      const pl = new T.PointLight(glowC, lite ? 0 : 7, 3.2, 1); pl.position.set(0, 0.15, 0); g.add(pl);
     }
     if ((d.notes || []).length > 0) {
       // a paper slip lying on the windshield, on the driver's side
@@ -845,91 +1000,80 @@ let Car3D = (() => {
     return g;
   }
 
-  /* motion */
-  const FACE = -Math.PI / 2;
-  let spin = FACE + 0.75, drive = null, userHold = 0, last = performance.now(), running = true, visible = true, ready = false;
-  /* 3D scans (GLB): loaded once per URL, fitted to car size, centred and set on the floor */
-  let gltf = null;
-  if (T.GLTFLoader) {
-    gltf = new T.GLTFLoader();
-    if (T.DRACOLoader) { const dl = new T.DRACOLoader(); dl.setDecoderPath('vendor/draco/'); gltf.setDRACOLoader(dl); }
-  }
-  const scanCache = new Map(); // url -> Promise of a fitted template group
-  /* the garage level, built and light-baked in Blender (cf/blender/build_garage.py).
-     Its materials are unlit: the lighting is already in the textures. Switching bays slides the level sideways. */
-  const LEVEL_W = 3.6, LEVEL_N = 6, LEVEL_ZB = -3.6;
-  const bayX = (i) => (i - (LEVEL_N - 1) / 2) * LEVEL_W;
-  const TINTS = [[1, 1, 1], [1.08, 0.93, 0.78], [0.78, 0.95, 1.1], [1.12, 0.8, 0.74], [0.82, 1.06, 0.84]];
-  const level = new T.Group(); level.visible = false; scene.add(level);
-  let levelMats = [], levelSlide = null, parkAt = null, parked = [], levelBay = 0, levelNo = -1, numberTex = [];
-  const numberMat = (txt) => {
-    const c = document.createElement('canvas'); c.width = 256; c.height = 160;
-    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4;
-    const draw = (txt) => {
-      const g = c.getContext('2d'); g.clearRect(0, 0, 256, 160);
-      g.fillStyle = '#fff'; g.font = '700 150px "Saira Semi Condensed", "Arial Narrow", sans-serif';
-      g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 128, 86);
-      t.needsUpdate = true;
-    };
-    draw(txt);
-    return { tex: t, draw };
+  /* ---- the level row: 6 bays from the Blender model, numbered and tinted per level ---- */
+  const decalTex = (text, w, h, font, color, stroke) => {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d'); g.fillStyle = color; g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle';
+    if (stroke) { g.strokeStyle = '#120E33'; g.lineJoin = 'round'; g.lineWidth = stroke; g.strokeText(text, w / 2, h / 2 + h * 0.06 + stroke * 0.6); g.strokeText(text, w / 2, h / 2 + h * 0.06); }
+    g.fillText(text, w / 2, h / 2 + h * 0.06);
+    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t;
   };
-  function paintNumbers(lv) {
-    numberTex.forEach((n, i) => n.draw(String(lv * LEVEL_N + i + 1).padStart(2, '0')));
+  const decal = (tex, w, h, opacity, tint) => new T.Mesh(new T.PlaneGeometry(w, h),
+    new T.MeshBasicMaterial({ map: tex, color: tint, transparent: true, opacity, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+  function clearGarage() {
+    garage.children.slice().forEach(o => { garage.remove(o); o.traverse(m => { if (m.userData.own) { m.geometry.dispose(); if (m.material.map) m.material.map.dispose(); m.material.dispose(); } }); });
   }
-  function loadLevel() {
-    if (!gltf) return;
-    gltf.load('garage/garage.glb', (res) => {
-      res.scene.traverse((o) => {
-        if (!o.isMesh) return;
-        const old = o.material;
-        if (o.name === 'tubes') o.material = new T.MeshBasicMaterial({ color: new T.Color(4, 4.2, 4.4), toneMapped: false });
-        else {
-          if (old.map) old.map.anisotropy = renderer.getMaxAnisotropy ? Math.min(8, renderer.getMaxAnisotropy()) : 4;
-          o.material = new T.MeshBasicMaterial({ map: old.map, toneMapped: false });
-          levelMats.push(o.material);
-        }
-        old.dispose();
-      });
-      level.add(res.scene);
-      /* painted bay numbers: big on the wall, smaller on the floor at the front of each bay */
-      for (let i = 0; i < LEVEL_N; i++) {
-        const n = numberMat('00'); numberTex.push(n);
-        const wallNo = new T.Mesh(new T.PlaneGeometry(1.9, 1.19), new T.MeshBasicMaterial({ map: n.tex, transparent: true, opacity: 0.55, color: 0xcfd3d6, toneMapped: false, depthWrite: false }));
-        wallNo.position.set(bayX(i), 1.75, LEVEL_ZB + 0.01);
-        const floorNo = new T.Mesh(new T.PlaneGeometry(0.95, 0.6), new T.MeshBasicMaterial({ map: n.tex, transparent: true, opacity: 0.5, color: 0xd8d8d0, toneMapped: false, depthWrite: false }));
-        floorNo.rotation.x = -Math.PI / 2; floorNo.position.set(bayX(i), 0.004, 1.75);
-        level.add(wallNo, floorNo);
-      }
-      if (levelNo >= 0) { const lv = levelNo; levelNo = -1; setBay(lv * LEVEL_N + levelBay, false); }
-      level.visible = true;
-      canvas.parentElement && canvas.parentElement.classList.add('has3d');
-      /* reflections on the car now come from the garage itself, seen from where the car stands */
-      reflect();
-    }, undefined, (e) => console.warn('garage level failed to load, keeping the photos', e));
-  }
-  function reflect() {
-    if (!ready || !level.visible) return;
-    const hold = [root.visible, floor.visible, level.position.x];
-    root.visible = false; floor.visible = false; level.position.x = 0;   // seen from mid-row, away from the yellow end zones
-    const old = scene.environment;
-    scene.environment = pm.fromScene(scene, 0.04, 0.1, 60, { position: new T.Vector3(0, 1.1, 0.4) }).texture;
-    if (old) old.dispose();
-    root.visible = hold[0]; floor.visible = hold[1]; level.position.x = hold[2];
-  }
-  function setBay(i, anim) {
-    const lv = Math.floor(i / LEVEL_N), b = i % LEVEL_N;
-    if (lv !== levelNo) {
-      levelNo = lv;
-      const [r, g, bl] = TINTS[lv % TINTS.length];
-      levelMats.forEach((m) => m.color.setRGB(r, g, bl));
-      if (numberTex.length) paintNumbers(lv);
+  function buildLevel(lv) {
+    if (!parts) return;
+    const sig = lv + '|' + (document.fonts && document.fonts.check('100px "Lilita One"') ? 'f' : 'n');
+    if (sig === levelBuilt) return;
+    levelBuilt = sig; clearGarage();
+    const tint = new T.Color(LEVEL_COLORS[lv % LEVEL_COLORS.length]);
+    const bandMat = parts.LevelBand.material.clone(); bandMat.color = tint.clone().multiplyScalar(1.25);
+    for (let i = 0; i < 6; i++) {
+      const x = i * BAY_W, no = String(lv * 6 + i + 1).padStart(2, '0');
+      const m = parts.Module.clone(); m.position.x = x; garage.add(m);
+      const b = parts.LevelBand.clone(); b.material = bandMat; b.position.x = x; garage.add(b);
+      const wall = decal(decalTex(no, 512, 256, '200px "Lilita One", Impact, sans-serif', '#ffffff', 22), 1.5, 0.75, 1, 0xffffff);
+      wall.position.set(x, 2.95, BACK + 0.02); wall.userData.own = true; garage.add(wall);
+      const tag = decal(decalTex('B' + (lv + 1), 256, 128, '96px "Lilita One", Impact, sans-serif', LEVEL_COLORS[lv % LEVEL_COLORS.length], 14), 0.9, 0.45, 1, 0xffffff);
+      tag.position.set(x - 2.2, 2.25, BACK + 0.022); tag.userData.own = true; garage.add(tag);
+      const floorNo = decal(decalTex(no, 512, 256, '200px "Lilita One", Impact, sans-serif', '#FFD23F', 18), 1.6, 0.8, 0.9, 0xffffff);
+      floorNo.rotation.x = -Math.PI / 2; floorNo.position.set(x, 0.006, 3.35); floorNo.userData.own = true; garage.add(floorNo);
     }
-    const to = -bayX(b), prev = levelBay;
-    levelBay = b;
-    if (anim && level.visible && !reduce) { levelSlide = { from: level.position.x, to, t: 0, dur: 0.85 }; parkAt = bayX(prev); }
-    else { level.position.x = to; levelSlide = null; }
+    const right = new T.Group(); right.add(parts.EndWall.clone(), parts.EdgePillar.clone()); right.position.x = 5 * BAY_W; garage.add(right);
+    const left = parts.EndWall.clone(); left.scale.x = -1; garage.add(left);
+    envDirty = true;
   }
+  if (gltfLoader) {
+    gltfLoader.load('models/garage.glb?v=2', (res) => {
+      const found = {};
+      res.scene.updateMatrixWorld(true);
+      res.scene.traverse(o => {
+        if (!o.isMesh) return;
+        o.geometry.applyMatrix4(o.matrixWorld);   // keep each piece where Blender put it, then work from the origin
+        const src = o.material;
+        o.material = new T.MeshBasicMaterial({ map: src.map, color: new T.Color(GARAGE_SHADE, GARAGE_SHADE, GARAGE_SHADE), toneMapped: false });
+        found[o.name] = o;
+      });
+      if (!found.Module || !found.LevelBand || !found.EndWall || !found.EdgePillar) return;
+      Object.values(found).forEach(o => { o.removeFromParent(); o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); o.scale.set(1, 1, 1); });
+      parts = found;
+      if (level >= 0) buildLevel(level);
+      document.getElementById('app').classList.add('g3d');
+      if (document.fonts) document.fonts.ready.then(() => { levelBuilt = ''; buildLevel(level); });
+    }, undefined, () => loadBayPhotos());
+  }
+  function setLevel(lv, cars, cur) {
+    // cars: the 6 bays of this level (car data or null); cur: index (0-5) of the bay being looked at
+    if (lv !== level) { level = lv; buildLevel(lv); }
+    bayX = cur * BAY_W;
+    const sig = JSON.stringify([lv, cur, cars.map(d => d && [d.body, d.paint, d.finish, d.glow, (d.plate || '').toUpperCase(), (d.notes || []).length > 0])]);
+    if (!drive) root.position.x = bayX;
+    if (sig === neighbourSig) return;
+    neighbourSig = sig;
+    neighbours.children.slice().forEach(o => { neighbours.remove(o); disposeGroup(o); });
+    cars.forEach((d, i) => {
+      if (!d || i === cur) return;
+      const g = build(d, true); g.position.x = i * BAY_W; g.rotation.y = FACE; neighbours.add(g);
+    });
+  }
+
+  /* motion */
+  let spin = FACE + 0.75, drive = null, userHold = 0, last = performance.now(), running = true, visible = true;
+  /* 3D scans (GLB): loaded once per URL, fitted to car size, centred and set on the floor */
+  const gltf = gltfLoader;
+  const scanCache = new Map(); // url -> Promise of a fitted template group
   // Drop the scanned ground: triangles lying entirely in the bottom few percent of the scan's height.
   function trimGround(s) {
     s.updateMatrixWorld(true);
@@ -977,15 +1121,12 @@ let Car3D = (() => {
   function show(d, mode, scanUrl, onScan) {
     const sig = d ? JSON.stringify([d.body, d.paint, d.finish, d.glow, (d.plate || '').toUpperCase(), (d.notes || []).length > 0, scanUrl || '']) : null;
     if (mode !== 'out' && sig === carData && car) return;
-    if (car && parkAt !== null && levelSlide) {
-      /* the old car stays parked in its bay and slides away with the level */
-      root.remove(car); car.position.set(parkAt, 0, root.position.z); car.rotation.y = spin; level.add(car); parked.push(car); car = null;
-    } else if (car) { root.remove(car); disposeGroup(car); car = null; }
-    parkAt = null;
+    if (car) { root.remove(car); disposeGroup(car); car = null; }
     carData = sig;
     const tok = ++scanToken;
     if (!d) return;
-    car = build(d); root.add(car);
+    car = build(d); wheels = car.userData.wheels; headMat = car.userData.head; root.add(car);
+    root.position.x = bayX;
     if (scanUrl && gltf) {
       loadScan(scanUrl).then((scene) => {
         if (tok !== scanToken) return;
@@ -995,7 +1136,7 @@ let Car3D = (() => {
         onScan && onScan(true);
       }).catch((e) => { scanCache.delete(scanUrl); if (tok === scanToken) onScan && onScan(false, e); });
     }
-    if (mode === 'in') { drive = { t: 0, dur: 1.6, from: 9, to: 0, kind: 'in' }; spin = FACE + 0.15; root.position.z = 9; }
+    if (mode === 'in') { drive = { t: 0, dur: 1.6, from: 9, to: 0, kind: 'in' }; spin = FACE + 0.15; root.position.z = 9; root.position.x = bayX; }
     else { root.position.z = 0; }
   }
   function leave(done) {
@@ -1004,15 +1145,28 @@ let Car3D = (() => {
   }
   function resize() {
     const r = canvas.parentElement ? canvas.parentElement.getBoundingClientRect() : { width: innerWidth, height: innerHeight };
+    if (!renderer) return;
     const w = Math.max(1, r.width), h = Math.max(1, r.height);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
+    // stand in the driving lane, inside the garage: wide lens on a phone held upright, longer lens sideways
+    const portrait = camera.aspect < 0.9;
+    camera.fov = portrait ? 52 : 32;
     const hfov = 2 * Math.atan(Math.tan(T.MathUtils.degToRad(camera.fov / 2)) * camera.aspect);
-    const want = camera.aspect < 0.9 ? 6.0 : 6.2 / 0.56;
-    const dist = Math.max(10.5, (want / 2) / Math.tan(hfov / 2));
-    camera.position.set(0, dist * 0.2, dist);
-    camera.lookAt(0, camera.aspect < 0.9 ? -0.4 : 1.55, 0);
+    const short = !portrait && h < 520;                          // a phone held sideways
+    const want = portrait ? 6.4 : short ? 15 : 10.5;              // metres of garage across the screen at the car
+    cam.dist = Math.min(15.5, Math.max(7, (want / 2) / Math.tan(hfov / 2)));
+    cam.y = portrait ? 2.1 : 2.2;
+    cam.lookY = portrait ? -1.0 : short ? -0.1 : 0.85;
     camera.updateProjectionMatrix();
+    placeCamera();
+  }
+  const cam = { dist: 12, y: 2.2, lookY: 0.8 };
+  function placeCamera() {
+    camera.position.set(camX, cam.y, cam.dist);
+    camera.lookAt(camX, cam.lookY, 0);
+    key.position.set(camX + 1.5, 7, 4.5); key.target.position.set(camX, 0, 0);
+    shadowFloor.position.x = camX;
   }
   const ease = (t) => 1 - Math.pow(1 - t, 3), easeIn = (t) => t * t * t;
   function frame(now) {
@@ -1034,15 +1188,12 @@ let Car3D = (() => {
       if (userHold > 0) userHold -= dt; else spin += dt * 0.22;
     }
     root.rotation.y = spin;
-    if (levelSlide) {
-      levelSlide.t += dt;
-      const k = Math.min(1, levelSlide.t / levelSlide.dur), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
-      level.position.x = levelSlide.from + (levelSlide.to - levelSlide.from) * e;
-      if (k >= 1) { levelSlide = null; parked.forEach((g) => { level.remove(g); disposeGroup(g); }); parked = []; parkAt = null; }
-    }
-    root.position.x = level.visible ? level.position.x + bayX(levelBay) : 0;
+    if (Math.abs(bayX - camX) > 0.001) { camX += (bayX - camX) * (1 - Math.exp(-dt * (reduce ? 60 : 5))); if (Math.abs(bayX - camX) < 0.002) camX = bayX; placeCamera(); }
     if (headMat) headMat.emissiveIntensity = watched && !reduce ? 2.6 + 3.4 * Math.max(0, Math.sin(now / 160)) * (Math.sin(now / 900) > 0 ? 1 : 0) : 2.6;
-    if (visible && ready) renderer.render(scene, camera);
+    if (visible && ready) {
+      try { if (envDirty) updateEnv(); renderer.render(scene, camera); }
+      catch (e) { if (renderer.backend && renderer.backend.isWebGPUBackend) useWebGL('render'); else throw e; }
+    }
     requestAnimationFrame(frame);
   }
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1055,26 +1206,27 @@ let Car3D = (() => {
   document.addEventListener('visibilitychange', () => { visible = !document.hidden; });
   addEventListener('resize', resize);
   return {
-    canvas, show, leave, resize, setBay,
+    canvas, show, leave, resize,
     start() {
       resize();
+      requestAnimationFrame(frame);
       renderer.init().then(() => {
-        scene.environment = pm.fromScene(env, 0.035).texture;
-        canvas.dataset.backend = renderer.backend.isWebGPUBackend ? 'webgpu' : 'webgl2';
-        ready = true; requestAnimationFrame(frame);
-        loadLevel();
-      }).catch((e) => {
-        // WebGPU failed: retry on WebGL2; with no WebGL2 either, fall back to the drawn car
-        if (renderer.backend.isWebGPUBackend && toGL()) return;
-        console.warn('3D unavailable, using the drawn car', e);
-        running = false; canvas.remove(); Car3D = null; state.lastDrawn = null; renderStage(false);
-      });
+        const gpu = renderer.backend && renderer.backend.isWebGPUBackend;
+        canvas.dataset.backend = gpu ? 'webgpu' : 'webgl2';
+        if (gpu && renderer.backend.device) renderer.backend.device.lost.then(info => { if (info.reason !== 'destroyed') useWebGL('device lost'); });
+        ready = true;
+      }).catch(() => { if (renderer.backend && renderer.backend.isWebGPUBackend) useWebGL('init'); else fail(); });
     },
+    setLevel, failed: () => failed,
     hasCar: () => !!car, dragging: () => dragX !== null, canScan: () => !!gltf,
     aliasScan(serverUrl, localUrl) { if (scanCache.has(localUrl)) scanCache.set(serverUrl, scanCache.get(localUrl)); },
     setWatched(v) { watched = !!v; }
   };
 })();
+
+// the old photo backdrops: only needed when the 3D garage can't be drawn
+function loadBayPhotos(){ document.querySelectorAll('.bg[data-src]').forEach(i => { i.src = i.dataset.src; i.removeAttribute('data-src'); }); }
+if (!Car3D) loadBayPhotos();
 
 /* ---------- toast ---------- */
 let toastT;
@@ -1126,9 +1278,9 @@ function renderStage(anim){
   const car = shownCar();
   const wrap = $('carwrap');
   const key = car ? JSON.stringify([car.body,car.paint,car.finish,car.glow,car.plate,(car.notes || []).length > 0]) + no : 'none' + no;
-  if (Car3D) {
-    Car3D.setBay(state.cur, state.lastBay !== undefined && state.lastBay !== state.cur);
-    state.lastBay = state.cur;
+  if (Car3D && !Car3D.failed()) {
+    const lv = levelOf(state.cur), base = lv * PER_LEVEL;
+    Car3D.setLevel(lv, Array.from({ length: PER_LEVEL }, (_, k) => state.cars[BAYS[base + k]] || null), state.cur - base);
     const scanUrl = car ? (car.scanLocal || (car.scan ? '/api/scans/' + no + '?v=' + car.scan : '')) : '';
     if (key + scanUrl !== state.lastDrawn) { state.lastDrawn = key + scanUrl; Car3D.show(car, anim ? 'in' : null, scanUrl, onScanShown); }
     wrap.setAttribute('aria-label', car ? (car.make||'Car') + ' ' + (car.model||'') + ' in bay ' + no : '');
