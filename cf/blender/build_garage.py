@@ -21,10 +21,18 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--out", required=True)
 ap.add_argument("--tmp", required=True)
 ap.add_argument("--quick", action="store_true", help="low samples and sizes, for a fast look")
+ap.add_argument("--style", choices=["arcade", "hazard"], default="arcade",
+                help="arcade: indigo and candy colours, turntables, rounded edges. hazard: grey concrete and yellow")
 args = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:])
 os.makedirs(args.tmp, exist_ok=True)
 
 QUICK = args.quick
+ARCADE = args.style == "arcade"
+
+def srgb(h):
+    """#RRGGBB -> linear RGB tuple, the way Blender wants colours."""
+    c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    return tuple(x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c)
 ATLAS = 1024 if QUICK else 2048      # module atlas size (colour and emission)
 LIGHT = 512 if QUICK else 1024       # lighting bake size (smooth, upscaled later)
 END_ATLAS = 512 if QUICK else 1024
@@ -42,13 +50,13 @@ scene.render.bake.margin = 8
 
 world = bpy.data.worlds.new("World"); scene.world = world
 world.use_nodes = True
-world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.012, 0.014, 0.016, 1)
+world.node_tree.nodes["Background"].inputs["Color"].default_value = (*(srgb("#140F33") if ARCADE else (0.012, 0.014, 0.016)), 1)
 
 # ---------- helpers: positions are given in three.js axes and converted to Blender's ----------
 def to_b(x, y, z):  # three (x, y up, z toward camera) -> Blender (x, y back, z up)
     return (x, -z, y)
 
-def mat(name, color, rough=0.85, emit=None, strength=0.0, tex=None):
+def mat(name, color, rough=0.85, emit=None, strength=0.0, tex=None, stripes=((0.02, 0.02, 0.02), (0.92, 0.6, 0.0)), grain=(0.78, 1.18)):
     m = bpy.data.materials.new(name); m.use_nodes = True
     nt = m.node_tree; bsdf = nt.nodes["Principled BSDF"]
     bsdf.inputs["Base Color"].default_value = (*color, 1)
@@ -60,8 +68,8 @@ def mat(name, color, rough=0.85, emit=None, strength=0.0, tex=None):
         coord = nt.nodes.new("ShaderNodeTexCoord")
         noise = nt.nodes.new("ShaderNodeTexNoise"); noise.inputs["Scale"].default_value = 2.2; noise.inputs["Detail"].default_value = 9
         ramp = nt.nodes.new("ShaderNodeValToRGB")
-        ramp.color_ramp.elements[0].position = 0.35; ramp.color_ramp.elements[0].color = (*[c * 0.78 for c in color], 1)
-        ramp.color_ramp.elements[1].position = 0.7; ramp.color_ramp.elements[1].color = (*[min(1, c * 1.18) for c in color], 1)
+        ramp.color_ramp.elements[0].position = 0.35; ramp.color_ramp.elements[0].color = (*[c * grain[0] for c in color], 1)
+        ramp.color_ramp.elements[1].position = 0.7; ramp.color_ramp.elements[1].color = (*[min(1, c * grain[1]) for c in color], 1)
         nt.links.new(coord.outputs["Object"], noise.inputs["Vector"])
         nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
         nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
@@ -70,14 +78,36 @@ def mat(name, color, rough=0.85, emit=None, strength=0.0, tex=None):
         wave = nt.nodes.new("ShaderNodeTexWave"); wave.wave_type = "BANDS"; wave.bands_direction = "DIAGONAL"
         wave.inputs["Scale"].default_value = 3.2; wave.inputs["Distortion"].default_value = 0
         ramp = nt.nodes.new("ShaderNodeValToRGB"); ramp.color_ramp.interpolation = "CONSTANT"
-        ramp.color_ramp.elements[0].color = (0.02, 0.02, 0.02, 1)
-        ramp.color_ramp.elements[1].position = 0.5; ramp.color_ramp.elements[1].color = (0.92, 0.6, 0.0, 1)
+        ramp.color_ramp.elements[0].color = (*stripes[0], 1)
+        ramp.color_ramp.elements[1].position = 0.5; ramp.color_ramp.elements[1].color = (*stripes[1], 1)
         nt.links.new(coord.outputs["Object"], wave.inputs["Vector"])
         nt.links.new(wave.outputs["Fac"], ramp.inputs["Fac"])
         nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
     return m
 
-M = {
+if ARCADE:
+    flat = (0.93, 1.06)   # cartoon surfaces: barely any grain
+    M = {
+        "floor": mat("floor", srgb("#3A2F7A"), 0.6, tex="concrete", grain=flat),
+        "wall": mat("wall", srgb("#5A4DC0"), tex="concrete", grain=flat),
+        "wallLow": mat("wallLow", srgb("#2E2575")),
+        "ceiling": mat("ceiling", srgb("#2A2168"), tex="concrete", grain=flat),
+        "beam": mat("beam", srgb("#3F3592")),
+        "pillar": mat("pillar", srgb("#E9E4FF")),
+        "hazard": mat("hazard", srgb("#FF6FB1"), 0.6, tex="hazard", stripes=(srgb("#FF6FB1"), srgb("#FFFFFF"))),
+        "yellow": mat("yellow", srgb("#B8F03C"), 0.5),          # lane dashes, wall stripe: lime
+        "white": mat("white", srgb("#FFD23F"), 0.5),           # bay lines: yellow
+        "band": mat("band", (0.85, 0.85, 0.85), 0.6),
+        "housing": mat("housing", srgb("#120E33"), 0.5),
+        "tube": mat("tube", (1, 1, 1), 0.3, emit=srgb("#FFF1FA"), strength=14),
+        "red": mat("red", srgb("#FF4D4D"), 0.5),
+        "steel": mat("steel", srgb("#B8F03C"), 0.45),           # conduit: lime
+        "stop": mat("stop", srgb("#FF6FB1"), 0.6),              # wheel stop: pink
+        "disc": mat("disc", srgb("#2C2370"), 0.5),
+        "ring": mat("ring", srgb("#B8F03C"), 0.4, emit=srgb("#B8F03C"), strength=3),
+    }
+else:
+  M = {
     "floor": mat("floor", (0.11, 0.115, 0.12), 0.7, tex="concrete"),
     "wall": mat("wall", (0.42, 0.43, 0.44), tex="concrete"),
     "wallLow": mat("wallLow", (0.07, 0.075, 0.08)),
@@ -102,6 +132,9 @@ def box(name, cx, cy, cz, sx, sy, sz, m, keep=True):
     o = bpy.context.object; o.name = name
     o.scale = (sx, sz, sy)  # three sizes -> Blender axes
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    if ARCADE and min(sx, sy, sz) > 0.05:  # chunky toy-like rounded edges
+        bev = o.modifiers.new("bevel", "BEVEL"); bev.width = min(0.07, 0.22 * min(sx, sy, sz)); bev.segments = 3
+        bpy.ops.object.modifier_apply(modifier=bev.name)
     o.data.materials.append(m)
     if keep: parts.append(o)
     return o
@@ -153,6 +186,11 @@ for z in (-1.4, 4.2, 9.8, 15.4):
 for z in (1.3, 7.0, 12.6):
     box("housing", 0, H - 0.1, z, 2.5, 0.08, 0.26, M["housing"])
     box("tube", 0, H - 0.16, z, 2.4, 0.04, 0.14, M["tube"])
+if ARCADE:  # a turntable in every bay: a painted disc and a glowing ring
+    bpy.ops.mesh.primitive_cylinder_add(vertices=64, radius=2.5, depth=0.002, location=to_b(0, 0.001, 0))
+    o = bpy.context.object; o.name = "disc"; o.data.materials.append(M["disc"]); parts.append(o)
+    bpy.ops.mesh.primitive_torus_add(major_radius=2.55, minor_radius=0.045, major_segments=72, minor_segments=8, location=to_b(0, 0.02, 0))
+    o = bpy.context.object; o.name = "ring"; o.data.materials.append(M["ring"]); parts.append(o)
 cyl("sprinkler", -W / 2, W / 2, H - 0.3, BACK + 0.35, 0.05, M["red"])
 cyl("conduit", -W / 2, W / 2, H - 0.42, BACK + 0.2, 0.035, M["steel"])
 box("extinguisher", -W / 2 + 0.75, 1.35, BACK + 0.07, 0.32, 0.55, 0.12, M["red"])
@@ -204,7 +242,7 @@ endwall.location.x = 2 * W; edge.location.x = 2 * W
 for k in range(-2, 3):
     for z in (1.3, 7.0, 12.6):
         ld = bpy.data.lights.new("strip", "AREA"); ld.shape = "RECTANGLE"; ld.size = 2.4; ld.size_y = 0.3
-        ld.energy = 420; ld.color = (0.93, 0.96, 1.0)
+        ld.energy = 420; ld.color = (1.0, 0.93, 0.98) if ARCADE else (0.93, 0.96, 1.0)
         lo = bpy.data.objects.new("strip", ld); lo.location = to_b(k * W, H - 0.2, z)
         scene.collection.objects.link(lo)
 
@@ -252,7 +290,7 @@ def bake_set(objs, name, size, kind, light_size):
         print(f"baked {name} {pass_name} {res}px", flush=True)
     return out
 
-def combine(b, path, k=None, exposure_target=0.13):
+def combine(b, path, k=None, exposure_target=0.09 if ARCADE else 0.13):
     from PIL import Image
     size = b["color"].shape[0]
     # smooth the lighting a little (noise) and bring it up to the colour atlas size

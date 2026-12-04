@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Garage B1</title>
 <meta name="description" content="A shared underground garage. Pick a bay, tune your car, park it for the crew to see.">
-<meta name="theme-color" content="#06080A">
+<meta name="theme-color" content="#140F33">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
-<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=2">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png?v=2">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Garage">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Saira+Semi+Condensed:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap">
 <style>
 /* Layout: one full-screen garage stage; HUD pinned to the corners, bay selector along the bottom, tuning drawer from the right. */
 :root{
@@ -229,9 +229,109 @@ button,input,select{font:inherit;color:inherit}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .banner{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 76px);transform:translateX(-50%);max-width:calc(100% - 32px);padding:8px 14px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);font-size:13px;color:var(--ink-dim);text-align:center}
 
+/* ===== Arcade skin: deep indigo, candy accents, chunky rounded buttons that press down ===== */
+:root{
+  --void:#140F33; --panel:rgba(36,28,92,.9); --panel-solid:#241C5C; --line:rgba(217,211,255,.16); --line-strong:rgba(217,211,255,.34);
+  --ink:#FFFFFF; --ink-dim:#D9D3FF; --hazard:#FFD23F; --hazard-ink:#2A1C00; --danger:#FF6B6B; --ok:#7CF07C;
+  --lime:#B8F03C; --lime-ink:#13240A; --pink:#FF6FB1; --pink-ink:#3A0020; --edge:#120E33; --tile:#2E2575; --tile-hi:#3F3592;
+  --f-display:"Lilita One","Arial Rounded MT Bold",Impact,sans-serif; --f-ui:"Nunito","Arial Rounded MT Bold",system-ui,sans-serif;
+}
+body{font-weight:700;font-synthesis:none}
+.stage{background:radial-gradient(80% 60% at 50% 45%,#3A2E8C 0%,#241C5C 55%,#140F33 100%)}
+.flicker{display:none}
+.shade{background:linear-gradient(180deg,rgba(20,15,51,.55) 0%,transparent 16%,transparent 64%,rgba(20,15,51,.85) 100%)}
+.lvl,.brand .mark,.spec,.avatar,.mcard,.btn,.mini-av,.bay,.chip,.nav,.seg button,.in,.photodrop,.x,.mtile,.paint,.peeps li button,.toast,.banner,.watch,.specphoto,.confirm,.photodrop img,.photodrop .ico,.notelist li{clip-path:none;border-radius:16px}
+/* buttons */
+.btn{border-radius:16px;font-weight:900;letter-spacing:.02em;text-transform:none;box-shadow:0 4px 0 var(--sh,#B88A00);transition:transform .08s,box-shadow .08s,filter .15s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--sh,#B88A00)}
+.btn.ghost{--bg:#4A3FA8;--fg:#fff;--sh:var(--edge)}
+.btn.danger{--bg:#FF5C5C;--fg:#330000;--sh:#A12A2A}
+.btn.big{font-family:var(--f-display);font-weight:400;font-size:22px;border-radius:20px;box-shadow:0 6px 0 var(--sh,#B88A00)}
+/* HUD */
+.brand .mark{border-radius:12px;font-size:28px;padding-top:0;box-shadow:0 4px 0 #B88A00}
+.brand .name{font-size:28px;line-height:1;letter-spacing:.02em;text-shadow:0 3px 0 var(--edge)}
+.brand .sub{letter-spacing:.14em;font-weight:800}
+.chip{background:var(--tile);backdrop-filter:none;box-shadow:0 4px 0 var(--edge);border-radius:20px;font-weight:800;letter-spacing:.04em;text-transform:none}
+.chipbtn:hover{background:var(--tile-hi)}
+.chipbtn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
+.chipbtn[aria-pressed="true"]{background:var(--lime);color:var(--lime-ink);box-shadow:0 4px 0 #4E7A0E}
+.dot{box-shadow:none}
+.bayno{line-height:1}
+.bayno .lbl{display:block;width:fit-content;padding:4px 12px;border-radius:14px;background:var(--edge);font-weight:900;letter-spacing:.14em;color:var(--hazard)}
+.bayno .n{font-size:clamp(72px,10vw,128px);text-shadow:0 6px 0 var(--edge)}
+.watch{background:var(--edge);border-radius:12px;font-weight:800;letter-spacing:.02em;text-shadow:none}
+/* spec card */
+.spec{background:var(--tile);backdrop-filter:none;border-radius:22px;box-shadow:0 6px 0 var(--edge)}
+.spec .make{font-weight:800;letter-spacing:.06em}
+.spec .model{font-size:40px;line-height:1.02;letter-spacing:0}
+.spec dt{letter-spacing:.04em;font-weight:800}
+.spec dd{font-weight:900}
+.swatch{border-radius:50%}
+.driver{border-top:2px dashed rgba(217,211,255,.25)}
+.avatar,.mini-av{border-radius:50%;background:var(--pink);color:var(--pink-ink);padding-top:0;box-shadow:0 3px 0 #A33270}
+.specphoto{background:var(--tile-hi);border-radius:16px}
+.specphoto span{border-radius:10px;background:var(--edge)}
+.confirm{background:rgba(255,92,92,.16);box-shadow:inset 0 0 0 2px rgba(255,92,92,.5)}
+/* level tabs + bay strip */
+.lvl{background:var(--tile);backdrop-filter:none;border-radius:14px;box-shadow:0 4px 0 var(--edge);transition:transform .08s,box-shadow .08s}
+.lvl:active{transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
+.lvl b{font-weight:400;padding-top:0;font-size:22px}
+.lvl span{font-weight:800;letter-spacing:.02em}
+.lvl[aria-pressed="true"]{background:var(--hazard);box-shadow:0 4px 0 #B88A00}
+.lvl[aria-pressed="true"] b,.lvl[aria-pressed="true"] span{color:var(--hazard-ink)}
+.nav{background:var(--tile);border-radius:18px;box-shadow:0 5px 0 var(--edge)}
+.nav:hover{background:var(--tile-hi)}
+.bays{padding-top:8px;padding-bottom:6px}
+.bay{background:var(--tile);backdrop-filter:none;border-radius:18px;box-shadow:0 5px 0 var(--edge);transition:transform .12s,box-shadow .12s}
+.bay:not(.full){background:#241C5C;box-shadow:inset 0 0 0 3px transparent;outline:3px dashed #5A4FB8;outline-offset:-3px}
+.bay:hover{background:var(--tile-hi)}
+.bay .no{font-weight:400;font-size:28px;line-height:1}
+.bay .st{font-weight:900;letter-spacing:.02em;text-transform:none}
+.bay .pip{border-radius:50%;transform:none;box-shadow:inset 0 0 0 2px var(--ink-dim)}
+.bay.full .pip{box-shadow:0 0 0 2px var(--edge)}
+.bay[aria-current="true"]{background:var(--pink);color:var(--pink-ink);outline:0;box-shadow:0 5px 0 #A33270;transform:translateY(-6px)}
+.bay[aria-current="true"] .st{color:var(--pink-ink)}
+.bay[aria-current="true"] .pip{box-shadow:inset 0 0 0 2px var(--pink-ink)}
+.hint{letter-spacing:.04em;text-transform:none;font-weight:800}
+.empty .tag{font-size:34px;letter-spacing:.01em;text-shadow:0 5px 0 var(--edge)}
+.empty p{text-shadow:0 2px 0 var(--edge)}
+/* drawer, forms, modals */
+.modal,.gate{background:rgba(20,15,51,.72)}
+.mcard{background:var(--panel-solid);border-radius:24px;box-shadow:0 8px 0 var(--edge),inset 0 0 0 2px rgba(217,211,255,.14)}
+.mcard h2,.drawer h2{font-weight:400;letter-spacing:.01em;line-height:1}
+.mcard h2{font-size:34px}
+.drawer{background:var(--panel-solid);border-radius:24px 0 0 24px;box-shadow:-10px 0 0 var(--edge)}
+.drawer header{border-bottom:2px dashed rgba(217,211,255,.2)}
+.drawer header p{letter-spacing:.04em;text-transform:none;font-weight:800}
+.drawer footer{border-top:2px dashed rgba(217,211,255,.2)}
+.x{border-radius:50%;background:var(--tile);box-shadow:0 3px 0 var(--edge)}
+.grp>.lab,.adminflag{letter-spacing:.1em;font-weight:900}
+.field{letter-spacing:.02em;font-weight:800}
+.in{border-radius:14px;background:var(--edge);box-shadow:inset 0 0 0 2px rgba(217,211,255,.18);font-weight:700}
+.in::placeholder{color:#8C84C8}
+.seg button{border-radius:14px;background:var(--tile);box-shadow:0 4px 0 var(--edge);font-weight:900;letter-spacing:.02em;text-transform:none}
+.seg button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
+.seg button[aria-pressed="true"]{background:var(--lime);color:var(--lime-ink);box-shadow:0 4px 0 #4E7A0E}
+.paint{border-radius:50%;box-shadow:0 3px 0 var(--edge),inset 0 0 0 2px rgba(255,255,255,.25)}
+.paint[aria-pressed="true"]::after{inset:-6px;border-radius:50%;box-shadow:0 0 0 3px var(--lime)}
+.photodrop{background:var(--edge);box-shadow:none;outline:3px dashed #5A4FB8;outline-offset:-3px}
+.photodrop:hover{background:#1B1542}
+.photodrop .ico{background:rgba(255,210,63,.16)}
+.mtile{border-radius:12px;background:var(--tile);box-shadow:0 3px 0 var(--edge)}
+.mtile.full{box-shadow:inset 0 -5px 0 var(--paint,#fff),0 3px 0 var(--edge)}
+.mtile.cur{background:var(--pink);color:var(--pink-ink);box-shadow:0 3px 0 #A33270}
+.mtile.cur span{color:var(--pink-ink)}
+.mtile b,.maprow .lv{font-weight:400}
+.peeps li button{border-radius:14px;background:var(--tile);box-shadow:0 3px 0 var(--edge)}
+.notelist li{border-radius:14px;background:#FFF3A8;color:#2A1C00;box-shadow:0 4px 0 #B88A00}
+.toast{border-radius:18px;font-weight:900;box-shadow:0 5px 0 #B88A00}
+.banner{border-radius:16px;background:var(--tile);box-shadow:0 4px 0 var(--edge)}
+.spin{border-top-color:var(--lime)}
+:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+
 @media (max-width:760px){
   .bayno{top:calc(env(safe-area-inset-top,0px) + 84px)}
-  .bayno .n{font-size:84px}
+  .bayno .n{font-size:72px}
   .spec{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 162px);right:max(12px,env(safe-area-inset-right,0px));left:max(12px,env(safe-area-inset-left,0px));width:auto;padding:12px 14px;gap:8px}
   .spec .model{font-size:30px;padding-right:86px}
   .spec .make{padding-right:86px}
@@ -266,7 +366,7 @@ button,input,select{font:inherit;color:inherit}
   .chips{flex-wrap:nowrap}
   .toast{top:calc(env(safe-area-inset-top,0px) + 64px)}
   .seg{grid-template-columns:repeat(auto-fit,minmax(58px,1fr))}
-  .drawer{width:100%;top:auto;height:60%;height:60dvh;transform:translateY(104%);border-top:1px solid var(--line-strong);box-shadow:0 -24px 50px rgba(0,0,0,.55)}
+  .drawer{width:100%;top:auto;height:60%;height:60dvh;transform:translateY(104%);border-top:0;border-radius:24px 24px 0 0;box-shadow:0 -8px 0 var(--edge)}
   .drawer.open{transform:none}
   .drawer header{padding:14px max(16px,env(safe-area-inset-right,0px)) 10px 18px}
   .drawer h2{font-size:30px}
@@ -643,7 +743,7 @@ function carSVG(car, uid) {
     : `<path d="M${cx-66} ${hlY+4} L${cx+66} ${hlY+4} L${cx+56} ${hlY+30} L${cx-56} ${hlY+30} Z" fill="#07090C"/><path d="M${cx-58} ${hlY+13} H${cx+58} M${cx-54} ${hlY+22} H${cx+54}" stroke="#8A939C" stroke-opacity=".35" stroke-width="2"/>`}
   <!-- lower intake + plate -->
   <path d="M${L+70} ${b.base-26} L${R-70} ${b.base-26} L${R-90} ${b.base-6} L${L+90} ${b.base-6} Z" fill="#07090C" opacity=".85"/>
-  ${plate?`<rect x="${cx-48}" y="${b.base-46}" width="96" height="24" rx="3" fill="#F2F2EC" stroke="#1A1A1A" stroke-width="1.5"/><text x="${cx}" y="${b.base-28.5}" text-anchor="middle" font-family="Saira Semi Condensed, Arial Narrow, sans-serif" font-weight="700" font-size="16" letter-spacing="1.5" fill="#111">${plate}</text>`:''}
+  ${plate?`<rect x="${cx-48}" y="${b.base-46}" width="96" height="24" rx="3" fill="#F2F2EC" stroke="#1A1A1A" stroke-width="1.5"/><text x="${cx}" y="${b.base-28.5}" text-anchor="middle" font-family="Nunito, Arial Rounded MT Bold, sans-serif" font-weight="700" font-size="16" letter-spacing="1.5" fill="#111">${plate}</text>`:''}
   <!-- fog lights -->
   <rect x="${L+40}" y="${b.base-24}" width="30" height="6" rx="3" fill="#E9F3FF" opacity=".85"/>
   <rect x="${R-70}" y="${b.base-24}" width="30" height="6" rx="3" fill="#E9F3FF" opacity=".85"/>
@@ -691,13 +791,13 @@ const Car3D = (() => {
   addEventListener('unhandledrejection', e => { if (gpuTrouble(e.reason && (e.reason.message || e.reason))) useWebGL('rejection'); });
 
   const scene = new T.Scene();
-  scene.background = new T.Color(0x06080a);           // the dark beyond the open end of a row
+  scene.background = new T.Color(0x140f33);           // indigo beyond the open end of a row
   const camera = new T.PerspectiveCamera(30, 1, 0.1, 80);
 
   /* the garage: bays built in Blender with baked lighting (models/garage.glb); see cf/blender/build_garage.py */
   const BAY_W = 6, BACK = -3.4;
-  const GARAGE_SHADE = 0.62;   // darkens the baked garage a little: moody, and lets the cars stand out
-  const LEVEL_COLORS = ['#1D4FA8', '#1E7A3C', '#C25A10', '#6B3FA0', '#B3261E'];
+  const GARAGE_SHADE = 0.85;   // the baked garage, dimmed so it reads deep indigo and the cars stand out
+  const LEVEL_COLORS = ['#3FA9FF', '#B8F03C', '#FF8A1F', '#FF6FB1', '#FFD23F'];
   const garage = new T.Group(); scene.add(garage);
   let parts = null, level = -1, bayX = 0, camX = 0, levelBuilt = '', neighbourSig = '';
 
@@ -706,7 +806,7 @@ const Car3D = (() => {
   const cubeCam = new T.CubeCamera(0.1, 60, cubeRT);
   scene.environment = cubeRT.texture;
   const standIn = new T.Group();
-  standIn.add(new T.Mesh(new T.BoxGeometry(24, 8, 24), new T.MeshBasicMaterial({ color: 0x23272c, side: T.BackSide })));
+  standIn.add(new T.Mesh(new T.BoxGeometry(24, 8, 24), new T.MeshBasicMaterial({ color: 0x3a2f7a, side: T.BackSide })));
   [-6, -2, 2, 6].forEach(z => { const m = new T.Mesh(new T.PlaneGeometry(9, 0.35), new T.MeshBasicMaterial({ color: 0xffffff })); m.rotation.x = Math.PI / 2; m.position.set(0, 3.9, z); standIn.add(m); });
   let envDirty = true;
   function updateEnv() {
@@ -721,7 +821,7 @@ const Car3D = (() => {
     envDirty = false;
   }
 
-  scene.add(new T.HemisphereLight(0xcfe3ff, 0x1a1c20, 1.3));
+  scene.add(new T.HemisphereLight(0xe6e0ff, 0x2a1f6b, 1.5));
   const key = new T.DirectionalLight(0xffffff, 3.2);
   key.castShadow = true;
   key.shadow.mapSize.set(coarse ? 512 : 1024, coarse ? 512 : 1024);
@@ -743,7 +843,7 @@ const Car3D = (() => {
     const c = document.createElement('canvas'); c.width = 256; c.height = 64;
     const g = c.getContext('2d'); g.fillStyle = '#F2F2EC'; g.fillRect(0, 0, 256, 64);
     g.strokeStyle = '#1a1a1a'; g.lineWidth = 4; g.strokeRect(2, 2, 252, 60);
-    g.fillStyle = '#111'; g.font = '700 40px "Saira Semi Condensed", "Arial Narrow", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#111'; g.font = '900 40px Nunito, "Arial Rounded MT Bold", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText(txt, 128, 35);
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t;
   };
@@ -798,7 +898,19 @@ const Car3D = (() => {
   const FACE = -Math.PI / 2;
   const neighbours = new T.Group(); scene.add(neighbours);
   let car = null, carData = null, wheels = [], headMat = null, watched = false;
-  const disposeGroup = (g) => g.userData.scan ? null : g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (m.map) m.map.dispose(); m.dispose(); }); } });
+  const disposeGroup = (g) => g.userData.scan ? null : g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (m === inkMat) return; if (m.map) m.map.dispose(); m.dispose(); }); } });
+
+  /* cartoon ink outline: a slightly bigger copy, drawn from the inside, in deep indigo */
+  const inkMat = new T.MeshBasicMaterial({ color: 0x120e33, side: T.BackSide, toneMapped: false });
+  const ink = (mesh, margin = 0.035) => {
+    const geo = mesh.geometry.clone(); geo.computeBoundingBox();
+    const c = geo.boundingBox.getCenter(new T.Vector3()), sz = geo.boundingBox.getSize(new T.Vector3());
+    geo.translate(-c.x, -c.y, -c.z);
+    geo.scale(1 + 2 * margin / Math.max(sz.x, 0.01), 1 + 2 * margin / Math.max(sz.y, 0.01), 1 + 2 * margin / Math.max(sz.z, 0.01));
+    geo.translate(c.x, c.y, c.z);
+    const o = new T.Mesh(geo, inkMat); o.position.copy(mesh.position); o.rotation.copy(mesh.rotation); o.userData.ink = true;
+    mesh.parent.add(o); return o;
+  };
 
   function build(d, lite) {
     const p = SPECS[d.body] || SPECS.sedan;
@@ -810,16 +922,17 @@ const Car3D = (() => {
     };
     // the car you are looking at gets clear-coat paint; the neighbours get a cheaper paint
     const paint = lite ? new T.MeshStandardMaterial(paintOpts) : new T.MeshPhysicalMaterial(Object.assign(paintOpts, { clearcoat: fin === 'matte' ? 0 : 1, clearcoatRoughness: 0.06 }));
-    const glass = new T.MeshPhysicalMaterial({ color: 0x06090c, metalness: 0.9, roughness: 0.06, envMapIntensity: 1.6 });
+    const glass = new T.MeshPhysicalMaterial({ color: 0x4fb8ec, metalness: 0.35, roughness: 0.08, envMapIntensity: 1.4 });
     const trim = new T.MeshStandardMaterial({ color: 0x0b0d10, roughness: 0.55, metalness: 0.2 });
     const tire = new T.MeshStandardMaterial({ color: 0x121314, roughness: 0.92 });
-    const rim = new T.MeshStandardMaterial({ color: 0xb4bac0, metalness: 1, roughness: 0.22, envMapIntensity: 1.4 });
+    const rim = new T.MeshStandardMaterial({ color: 0xffd23f, metalness: 0.3, roughness: 0.35, envMapIntensity: 1.2 });
     const head = new T.MeshStandardMaterial({ color: 0xffffff, emissive: 0xeaf4ff, emissiveIntensity: 2.6 });
     g.userData.head = head;
     const tail = new T.MeshStandardMaterial({ color: 0x400000, emissive: 0xff1a12, emissiveIntensity: 2.8 });
 
     const body = new T.Mesh(extrude(bodyShape(p), p.W, 0.13), paint); body.castShadow = !lite; g.add(body);
     const cab = new T.Mesh(extrude(cabinShape(p), p.W * 0.84, 0.12), glass); cab.castShadow = true; g.add(cab);
+    ink(body, 0.04); ink(cab, 0.035);
     const roofL = Math.max(0.4, p.cab[2] - p.cab[1] - 0.05);
     const roof = new T.Mesh(new T.BoxGeometry(roofL, 0.035, p.W * 0.84 - 0.34), paint); roof.position.set((p.cab[1] + p.cab[2]) / 2, p.roof + 0.075, 0); roof.castShadow = true; g.add(roof);
     if (p.bed) {
@@ -856,7 +969,7 @@ const Car3D = (() => {
     const sg = new T.BoxGeometry(p.wr * 1.2, 0.07, 0.29);
     [p.wf, p.wb].forEach(x => [-1, 1].forEach(s => {
       const w = new T.Group(); w.position.set(x, p.wr, s * (p.W / 2 - 0.13));
-      const t = new T.Mesh(tg, tire); t.castShadow = true; w.add(t);
+      const t = new T.Mesh(tg, tire); t.castShadow = true; w.add(t); ink(t, 0.03);
       w.add(new T.Mesh(rg, rim));
       for (let k = 0; k < 5; k++) { const sp = new T.Mesh(sg, trim); sp.rotation.z = k * Math.PI / 5; w.add(sp); }
       g.add(w); ws.push(w);
@@ -888,9 +1001,10 @@ const Car3D = (() => {
   }
 
   /* ---- the level row: 6 bays from the Blender model, numbered and tinted per level ---- */
-  const decalTex = (text, w, h, font, color) => {
+  const decalTex = (text, w, h, font, color, stroke) => {
     const c = document.createElement('canvas'); c.width = w; c.height = h;
     const g = c.getContext('2d'); g.fillStyle = color; g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle';
+    if (stroke) { g.strokeStyle = '#120E33'; g.lineJoin = 'round'; g.lineWidth = stroke; g.strokeText(text, w / 2, h / 2 + h * 0.06 + stroke * 0.6); g.strokeText(text, w / 2, h / 2 + h * 0.06); }
     g.fillText(text, w / 2, h / 2 + h * 0.06);
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t;
   };
@@ -901,7 +1015,7 @@ const Car3D = (() => {
   }
   function buildLevel(lv) {
     if (!parts) return;
-    const sig = lv + '|' + (document.fonts && document.fonts.check('700 100px Teko') ? 'f' : 'n');
+    const sig = lv + '|' + (document.fonts && document.fonts.check('100px "Lilita One"') ? 'f' : 'n');
     if (sig === levelBuilt) return;
     levelBuilt = sig; clearGarage();
     const tint = new T.Color(LEVEL_COLORS[lv % LEVEL_COLORS.length]);
@@ -910,11 +1024,11 @@ const Car3D = (() => {
       const x = i * BAY_W, no = String(lv * 6 + i + 1).padStart(2, '0');
       const m = parts.Module.clone(); m.position.x = x; garage.add(m);
       const b = parts.LevelBand.clone(); b.material = bandMat; b.position.x = x; garage.add(b);
-      const wall = decal(decalTex(no, 512, 256, '700 250px Teko, Impact, sans-serif', '#ffffff'), 1.5, 0.75, 0.82, 0x15181c);
+      const wall = decal(decalTex(no, 512, 256, '200px "Lilita One", Impact, sans-serif', '#ffffff', 22), 1.5, 0.75, 1, 0xffffff);
       wall.position.set(x, 2.95, BACK + 0.02); wall.userData.own = true; garage.add(wall);
-      const tag = decal(decalTex('B' + (lv + 1), 256, 128, '700 120px Teko, Impact, sans-serif', '#ffffff'), 0.9, 0.45, 0.95, 0xffffff);
+      const tag = decal(decalTex('B' + (lv + 1), 256, 128, '96px "Lilita One", Impact, sans-serif', LEVEL_COLORS[lv % LEVEL_COLORS.length], 14), 0.9, 0.45, 1, 0xffffff);
       tag.position.set(x - 2.2, 2.25, BACK + 0.022); tag.userData.own = true; garage.add(tag);
-      const floorNo = decal(decalTex(no, 512, 256, '700 250px Teko, Impact, sans-serif', '#ffffff'), 1.6, 0.8, 0.55, 0xd8dade);
+      const floorNo = decal(decalTex(no, 512, 256, '200px "Lilita One", Impact, sans-serif', '#FFD23F', 18), 1.6, 0.8, 0.9, 0xffffff);
       floorNo.rotation.x = -Math.PI / 2; floorNo.position.set(x, 0.006, 3.35); floorNo.userData.own = true; garage.add(floorNo);
     }
     const right = new T.Group(); right.add(parts.EndWall.clone(), parts.EdgePillar.clone()); right.position.x = 5 * BAY_W; garage.add(right);
@@ -922,7 +1036,7 @@ const Car3D = (() => {
     envDirty = true;
   }
   if (gltfLoader) {
-    gltfLoader.load('models/garage.glb?v=1', (res) => {
+    gltfLoader.load('models/garage.glb?v=2', (res) => {
       const found = {};
       res.scene.updateMatrixWorld(true);
       res.scene.traverse(o => {
