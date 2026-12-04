@@ -1,3 +1,15 @@
-{ "name": "garage-b1-cloudflare", "private": true, "type": "module",
-  "scripts": { "dev": "wrangler dev", "deploy": "wrangler deploy" },
-  "devDependencies": { "wrangler": "^4.0.0" } }
+{
+  "name": "garage-b1-cloudflare",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "build:three": "esbuild build/three-entry.js --bundle --minify --format=esm --target=es2020 --outfile=public/vendor/three-garage.js && rm -rf public/vendor/draco && cp -r node_modules/three/examples/jsm/libs/draco/ public/vendor/draco && rm -rf public/vendor/draco/gltf public/vendor/draco/README.md"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.10",
+    "three": "^0.187.0",
+    "wrangler": "^4.0.0"
+  }
+}
