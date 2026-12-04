@@ -696,6 +696,7 @@ const Car3D = (() => {
 
   /* the garage: bays built in Blender with baked lighting (models/garage.glb); see cf/blender/build_garage.py */
   const BAY_W = 6, BACK = -3.4;
+  const GARAGE_SHADE = 0.62;   // darkens the baked garage a little: moody, and lets the cars stand out
   const LEVEL_COLORS = ['#1D4FA8', '#1E7A3C', '#C25A10', '#6B3FA0', '#B3261E'];
   const garage = new T.Group(); scene.add(garage);
   let parts = null, level = -1, bayX = 0, camX = 0, levelBuilt = '', neighbourSig = '';
@@ -928,7 +929,7 @@ const Car3D = (() => {
         if (!o.isMesh) return;
         o.geometry.applyMatrix4(o.matrixWorld);   // keep each piece where Blender put it, then work from the origin
         const src = o.material;
-        o.material = new T.MeshBasicMaterial({ map: src.map, toneMapped: false });
+        o.material = new T.MeshBasicMaterial({ map: src.map, color: new T.Color(GARAGE_SHADE, GARAGE_SHADE, GARAGE_SHADE), toneMapped: false });
         found[o.name] = o;
       });
       if (!found.Module || !found.LevelBand || !found.EndWall || !found.EdgePillar) return;
