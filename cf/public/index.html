@@ -293,7 +293,9 @@ body{font-synthesis:none}
 .bay[aria-current="true"] .st{color:var(--sign-ink)}
 .bay[aria-current="true"] .pip{box-shadow:inset 0 0 0 1.5px var(--sign-ink)}
 .hint{letter-spacing:.04em;text-transform:none;font-weight:700}
-.empty .tag{font-size:34px;letter-spacing:0;text-shadow:0 2px 14px rgba(0,0,0,.5)}
+.empty{background:var(--sign);color:var(--sign-ink);padding:18px 18px 20px;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.3);box-sizing:border-box;width:min(420px,calc(100% - 32px))}
+.empty .tag{font-size:30px;letter-spacing:0;color:var(--sign-ink);text-shadow:none}
+.empty p{color:var(--sign-dim);text-shadow:none}
 /* drawer, forms and modals: white sign panels with dark text */
 .modal,.gate{background:rgba(30,32,34,.6)}
 .mcard,.drawer{color:var(--sign-ink)}
@@ -355,7 +357,7 @@ body{font-synthesis:none}
   .spec .acts .btn{min-height:44px;padding:0 10px;font-size:12px;letter-spacing:.08em}
   .confirm{padding:10px;font-size:13px}
   .carwrap{width:112vw;margin-left:-56vw;bottom:41%}
-  .empty{bottom:20%}
+  .empty{bottom:calc(env(safe-area-inset-bottom,0px) + 186px)}
   .hint{display:none}
   .nav{display:none}
   .bays{grid-template-columns:repeat(6,96px)}
@@ -426,6 +428,7 @@ body{font-synthesis:none}
   .drawer header p{display:none}
 }
 @media (max-height:760px) and (min-width:761px){.hint{display:none}.empty{bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}}
+@media (max-width:760px) and (max-height:700px){.empty p{display:none}.empty{padding:14px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
