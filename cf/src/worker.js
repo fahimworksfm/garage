@@ -360,11 +360,11 @@ async function identify(req, env, key) {
 
 
 // ---------- page files, stored in Workers KV (see upload-static.sh) ----------
-const TYPES = { html: "text/html; charset=utf-8", jpg: "image/jpeg", js: "text/javascript; charset=utf-8", wasm: "application/wasm", png: "image/png", webmanifest: "application/manifest+json" };
+const TYPES = { html: "text/html; charset=utf-8", jpg: "image/jpeg", js: "text/javascript; charset=utf-8", wasm: "application/wasm", png: "image/png", glb: "model/gltf-binary", webmanifest: "application/manifest+json" };
 async function serveStatic(req, env, url) {
   if (req.method !== "GET" && req.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
   const path = url.pathname === "/" ? "/index.html" : url.pathname;
-  if (!/^\/(index\.html|sw\.js|manifest\.webmanifest|icons\/(icon-192|icon-512|maskable-512|apple-touch-icon)\.png|bays\/bay\d{2}\.jpg|vendor\/(three\.min|GLTFLoader|DRACOLoader)\.js|vendor\/draco\/(draco_decoder\.js|draco_wasm_wrapper\.js|draco_decoder\.wasm))$/.test(path)) return new Response("Not found", { status: 404 });
+  if (!/^\/(index\.html|sw\.js|manifest\.webmanifest|icons\/(icon-192|icon-512|maskable-512|apple-touch-icon)\.png|bays\/bay\d{2}\.jpg|vendor\/three\.bundle\.js|models\/garage\.glb|vendor\/draco\/(draco_decoder\.js|draco_wasm_wrapper\.js|draco_decoder\.wasm))$/.test(path)) return new Response("Not found", { status: 404 });
   const body = (await env.STATIC.get(path.slice(1), "arrayBuffer")) || (await env.STATIC.get(path, "arrayBuffer"));
   if (!body) return new Response("Not found", { status: 404 });
   const ext = path.split(".").pop();
